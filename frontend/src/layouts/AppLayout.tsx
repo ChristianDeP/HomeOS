@@ -10,6 +10,8 @@ import {
   SettingsIcon,
 } from "../components";
 import { TAP_SPRING } from "../constants";
+import { formatLondonDate } from "../lib/time";
+import WorldClocks from "../features/clocks/WorldClocks";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: HomeIcon },
@@ -19,44 +21,29 @@ const navItems = [
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
-function formatDate(date: Date) {
-  return date.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-}
-
-function formatTime(date: Date) {
-  return date.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 export default function AppLayout() {
   const location = useLocation();
   const [now, setNow] = useState(new Date());
   const { data: prayerData } = usePrayerTimes();
 
   useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 60_000);
+    const interval = setInterval(() => setNow(new Date()), 1_000);
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="flex flex-col h-dvh bg-background text-text transition-colors">
-      <header className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-border">
-        <span className="text-lg font-bold text-text shrink-0">HomeOS</span>
-        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-text-muted overflow-hidden">
-          {prayerData?.hijri_date && (
-            <span>{prayerData.hijri_date}</span>
-          )}
-          {prayerData?.hijri_date && (
-            <span className="text-text-muted">|</span>
-          )}
-          <span className="truncate">{formatDate(now)}</span>
-          <span className="font-semibold text-text shrink-0">{formatTime(now)}</span>
+      <header className="px-4 py-3 shrink-0 border-b border-border">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <span className="text-lg font-bold text-text">HomeOS</span>
+            <div className="text-xs sm:text-sm text-text-muted truncate">
+              {prayerData?.hijri_date && <span>{prayerData.hijri_date}</span>}
+              {prayerData?.hijri_date && <span> | </span>}
+              <span>{formatLondonDate(now)}</span>
+            </div>
+          </div>
+          <WorldClocks now={now} />
         </div>
       </header>
 

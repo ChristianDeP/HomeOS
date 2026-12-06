@@ -31,8 +31,10 @@ async def test_calendar_by_date_response_shape(client):
     assert "date" in data
     assert "tasks" in data
     assert "birthdays" in data
+    assert "events" in data
     assert isinstance(data["tasks"], list)
     assert isinstance(data["birthdays"], list)
+    assert isinstance(data["events"], list)
 
 
 @pytest.mark.asyncio
@@ -78,6 +80,7 @@ async def test_calendar_by_date_empty(client):
     data = response.json()
     assert data["tasks"] == []
     assert data["birthdays"] == []
+    assert data["events"] == []
 
 
 @pytest.mark.asyncio

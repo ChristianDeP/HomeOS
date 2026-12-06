@@ -69,6 +69,7 @@ export default function WeatherCard() {
     <div className={`rounded-2xl p-4 shadow-sm h-full ${bgClass}`}>
       <div className="relative z-10 flex flex-col items-center justify-center text-center h-full">
         <span className="text-3xl sm:text-4xl mb-1">{icon}</span>
+        <p className={`text-sm font-semibold ${textColor}`}>{weather.location}</p>
         <p className={`text-3xl sm:text-4xl font-bold ${textColor}`}>
           {weather.temperature}°C
         </p>

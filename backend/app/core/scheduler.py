@@ -1,15 +1,18 @@
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import async_session_factory
 from app.core.logging import get_logger
+from app.core.time import HOME_TZ, london_now
 
 logger = get_logger(__name__)
 
-scheduler = AsyncIOScheduler()
+scheduler = AsyncIOScheduler(timezone=HOME_TZ)
 
 
 async def _run_job(
@@ -54,6 +57,12 @@ async def run_cleanup() -> None:
     await _run_job("cleanup", cleanup_old_records)
 
 
+async def run_email_sync() -> None:
+    from app.modules.email.service import sync_all_connections
+
+    await _run_job("email sync", sync_all_connections)
+
+
 def setup_scheduler() -> None:
     scheduler.add_job(
         run_rotation,
@@ -79,8 +88,19 @@ def setup_scheduler() -> None:
         id="daily_cleanup",
         replace_existing=True,
     )
+    scheduler.add_job(
+        run_email_sync,
+        trigger=IntervalTrigger(minutes=15, start_date=london_now() + timedelta(minutes=15)),
+        id="email_sync",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
     scheduler.start()
-    logger.info("Scheduler started: recurrence reset daily at 00:01, task rotation every Monday at midnight, prayer times refresh daily at 1am, cleanup daily at 2am")
+    logger.info(
+        "Scheduler started: recurrence reset daily at 00:01, task rotation every Monday at midnight, "
+        "prayer times refresh daily at 1am, cleanup daily at 2am, email sync every 15 minutes"
+    )
 
 
 def shutdown_scheduler() -> None:

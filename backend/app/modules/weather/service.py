@@ -59,7 +59,7 @@ async def get_weather() -> WeatherResponse:
         "longitude": settings.WEATHER_LONGITUDE,
         "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day",
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-        "timezone": "auto",
+        "timezone": "Europe/London",
         "forecast_days": 1,
     }
 
@@ -85,6 +85,7 @@ async def get_weather() -> WeatherResponse:
             temp_high=round(daily.get("temperature_2m_max", [0])[0], 1),
             temp_low=round(daily.get("temperature_2m_min", [0])[0], 1),
             is_day=bool(current.get("is_day", 1)),
+            location=settings.WEATHER_LOCATION_NAME,
         )
 
         _cache["data"] = result
@@ -96,4 +97,9 @@ async def get_weather() -> WeatherResponse:
         logger.exception("Failed to fetch weather")
         if "data" in _cache:
             return _cache["data"]  # type: ignore[return-value]
-        return WeatherResponse(temperature=0, condition="Unavailable", icon="cloudy")
+        return WeatherResponse(
+            temperature=0,
+            condition="Unavailable",
+            icon="cloudy",
+            location=settings.WEATHER_LOCATION_NAME,
+        )

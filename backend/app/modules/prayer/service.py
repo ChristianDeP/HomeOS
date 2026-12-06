@@ -1,9 +1,8 @@
-from datetime import datetime
-
 import httpx
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.time import london_now
 from app.modules.prayer.schemas import PrayerTime, PrayerTimesResponse
 
 logger = get_logger(__name__)
@@ -32,7 +31,7 @@ def _to_minutes(prayer: PrayerTime) -> int:
 
 
 def _find_current_prayer(prayers: list[PrayerTime]) -> str | None:
-    now = datetime.now()
+    now = london_now()
     current_minutes = now.hour * 60 + now.minute
 
     current = None
