@@ -6,7 +6,7 @@ import NewsHeadlinesCard from "./NewsHeadlinesCard";
 import ScheduleCard from "./ScheduleCard";
 import CalendarWidget from "../calendar/CalendarWidget";
 import CalendarModal from "../calendar/CalendarModal";
-import PrayerTimesBar from "./PrayerTimesBar";
+import WorldClocksBar from "../clocks/WorldClocksBar";
 import BinCollectionCard from "./BinCollectionCard";
 import TasksCard from "./TasksCard";
 import NotesCard from "./NotesCard";
@@ -15,6 +15,12 @@ import BirthdayCard from "../calendar/BirthdayCard";
 export default function DashboardPage() {
   const queryClient = useQueryClient();
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 1_000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -33,7 +39,6 @@ export default function DashboardPage() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["weather"] }),
       queryClient.invalidateQueries({ queryKey: ["news"] }),
-      queryClient.invalidateQueries({ queryKey: ["prayer-times"] }),
       queryClient.invalidateQueries({ queryKey: ["tasks"] }),
       queryClient.invalidateQueries({ queryKey: ["notes"] }),
       queryClient.invalidateQueries({ queryKey: ["birthdays"] }),
@@ -52,7 +57,7 @@ export default function DashboardPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CalendarWidget onExpand={() => setCalendarOpen(true)} />
-          <PrayerTimesBar />
+          <WorldClocksBar now={now} />
         </div>
         <BinCollectionCard />
         <BirthdayCard />

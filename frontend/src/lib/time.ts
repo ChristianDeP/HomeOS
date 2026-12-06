@@ -1,6 +1,13 @@
 /** Home time zone. Dates on the wall use this zone, not the browser zone. */
 export const HOME_TIME_ZONE = "Europe/London";
 
+export const WORLD_CLOCK_ZONES = [
+  { label: "UK", zone: "Europe/London" },
+  { label: "New York", zone: "America/New_York" },
+  { label: "China", zone: "Asia/Shanghai" },
+  { label: "Australia", zone: "Australia/Sydney" },
+] as const;
+
 export interface LondonDate {
   year: number;
   /** Month index, 0–11, matching the calendar widgets. */
@@ -33,18 +40,34 @@ export function londonDateKey(now: Date = new Date()): string {
   return `${today.year}-${month}-${day}`;
 }
 
-export function formatLondonDate(now: Date): string {
+/** e.g. Monday 7 December (UK wall date, no Hijri line). */
+export function formatWoodcoteDate(now: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: HOME_TIME_ZONE,
     weekday: "long",
     day: "numeric",
     month: "long",
-  }).format(now);
+  })
+    .format(now)
+    .replace(",", "");
+}
+
+export function formatLondonDate(now: Date): string {
+  return formatWoodcoteDate(now);
 }
 
 export function formatUkTime(now: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: HOME_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+export function formatZoneTime(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
