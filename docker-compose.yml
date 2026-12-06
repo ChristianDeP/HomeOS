@@ -7,6 +7,12 @@ services:
       - "8000:8000"
     volumes:
       - sqlite-data:/app/data
+    # OAuth client values come from the host .env via env_file.
+    # Do not set GOOGLE_* / MICROSOFT_* to empty defaults in `environment`
+    # — that would overwrite a working .env with blank strings.
+    env_file:
+      - path: .env
+        required: false
     environment:
       - DATABASE_URL=sqlite+aiosqlite:///./data/homeos.db
       - DEBUG=False
@@ -14,10 +20,6 @@ services:
       - WEATHER_LATITUDE=${WEATHER_LATITUDE:-49.4542}
       - WEATHER_LONGITUDE=${WEATHER_LONGITUDE:--2.5361}
       - WEATHER_LOCATION_NAME=${WEATHER_LOCATION_NAME:-Guernsey}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-      - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-}
-      - MICROSOFT_CLIENT_SECRET=${MICROSOFT_CLIENT_SECRET:-}
       - APP_PUBLIC_URL=${APP_PUBLIC_URL:-http://localhost}
       - TZ=Europe/London
     restart: unless-stopped

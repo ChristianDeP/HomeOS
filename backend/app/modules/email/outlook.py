@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.modules.email.errors import MailSyncError
 from app.modules.email.parser import InboundEmail, html_to_text
 from app.modules.email.types import TokenBundle
+from app.modules.email.urls import redirect_uri as build_redirect_uri
 
 OUTLOOK_SCOPES = "offline_access openid email https://graph.microsoft.com/Mail.Read"
 AUTH_URL = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
@@ -18,15 +19,15 @@ GRAPH = "https://graph.microsoft.com/v1.0"
 MAX_MESSAGES = 80
 
 
-def redirect_uri() -> str:
-    return f"{settings.APP_PUBLIC_URL.rstrip('/')}/api/v1/email/callback/outlook"
+def redirect_uri(base_url: str | None = None) -> str:
+    return build_redirect_uri("outlook", base_url)
 
 
-def authorize_url(state: str) -> str:
+def authorize_url(state: str, base_url: str | None = None) -> str:
     query = urlencode(
         {
             "client_id": settings.MICROSOFT_CLIENT_ID,
-            "redirect_uri": redirect_uri(),
+            "redirect_uri": redirect_uri(base_url),
             "response_type": "code",
             "scope": OUTLOOK_SCOPES,
             "response_mode": "query",
@@ -50,7 +51,7 @@ def _token_from_response(payload: dict[str, object], previous_refresh: str | Non
     )
 
 
-async def exchange_code(code: str) -> TokenBundle:
+async def exchange_code(code: str, base_url: str | None = None) -> TokenBundle:
     async with httpx.AsyncClient(timeout=20) as client:
         response = await client.post(
             TOKEN_URL,
@@ -58,13 +59,13 @@ async def exchange_code(code: str) -> TokenBundle:
                 "code": code,
                 "client_id": settings.MICROSOFT_CLIENT_ID,
                 "client_secret": settings.MICROSOFT_CLIENT_SECRET,
-                "redirect_uri": redirect_uri(),
+                "redirect_uri": redirect_uri(base_url),
                 "grant_type": "authorization_code",
                 "scope": OUTLOOK_SCOPES,
             },
         )
     if response.status_code >= 400:
-        raise MailSyncError("Outlook refused the connection. Check the app registration and redirect URI.")
+        raise MailSyncError("Outlook refused the connection. Check MICROSOFT_CLIENT_ID / MICROSOFT_CLIENT_SECRET and that the redirect URI in Entra matches APP_PUBLIC_URL exactly.")
     return _token_from_response(response.json())
 
 

@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.modules.email.errors import MailSyncError
 from app.modules.email.parser import InboundEmail, inbound_from_rfc822
 from app.modules.email.types import TokenBundle
+from app.modules.email.urls import redirect_uri as build_redirect_uri
 
 GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -19,15 +20,15 @@ LIST_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 MAX_MESSAGES = 80
 
 
-def redirect_uri() -> str:
-    return f"{settings.APP_PUBLIC_URL.rstrip('/')}/api/v1/email/callback/gmail"
+def redirect_uri(base_url: str | None = None) -> str:
+    return build_redirect_uri("gmail", base_url)
 
 
-def authorize_url(state: str) -> str:
+def authorize_url(state: str, base_url: str | None = None) -> str:
     query = urlencode(
         {
             "client_id": settings.GOOGLE_CLIENT_ID,
-            "redirect_uri": redirect_uri(),
+            "redirect_uri": redirect_uri(base_url),
             "response_type": "code",
             "scope": GMAIL_SCOPE,
             "access_type": "offline",
@@ -52,7 +53,7 @@ def _token_from_response(payload: dict[str, object]) -> TokenBundle:
     )
 
 
-async def exchange_code(code: str) -> TokenBundle:
+async def exchange_code(code: str, base_url: str | None = None) -> TokenBundle:
     async with httpx.AsyncClient(timeout=20) as client:
         response = await client.post(
             TOKEN_URL,
@@ -60,12 +61,15 @@ async def exchange_code(code: str) -> TokenBundle:
                 "code": code,
                 "client_id": settings.GOOGLE_CLIENT_ID,
                 "client_secret": settings.GOOGLE_CLIENT_SECRET,
-                "redirect_uri": redirect_uri(),
+                "redirect_uri": redirect_uri(base_url),
                 "grant_type": "authorization_code",
             },
         )
     if response.status_code >= 400:
-        raise MailSyncError("Gmail refused the connection. Check the OAuth client and redirect URI.")
+        raise MailSyncError(
+            "Gmail refused the connection. Check GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET "
+            "and that the redirect URI in Google Cloud matches APP_PUBLIC_URL exactly."
+        )
     return _token_from_response(response.json())
 
 

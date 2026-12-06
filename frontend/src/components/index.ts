@@ -12,7 +12,8 @@ export { default as BinIcon } from "./BinIcon";
 export {
   HomeIcon,
   CheckCircleIcon,
-  ShoppingCartIcon,
+  CloudSunIcon,
+  NewspaperIcon,
   NotepadIcon,
   SettingsIcon,
   GripIcon,

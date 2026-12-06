@@ -100,6 +100,11 @@ export default function EmailSettings() {
       {notice === "error" && (
         <p className="text-sm text-danger mb-3">Email couldn't be connected. Check the OAuth settings and try again.</p>
       )}
+      {notice === "setup" && (
+        <p className="text-sm text-danger mb-3">
+          Add the client id and secret for that provider in your local .env, then restart Docker Compose.
+        </p>
+      )}
 
       {isLoading && <p className="text-sm text-text-muted">Loading...</p>}
       {isError && (
@@ -108,6 +113,9 @@ export default function EmailSettings() {
 
       {status && (
         <div>
+          <p className="text-xs text-text-muted mb-2 break-all">
+            Public URL: {status.public_url}
+          </p>
           {PROVIDERS.map((provider) => (
             <ProviderRow
               key={provider.id}

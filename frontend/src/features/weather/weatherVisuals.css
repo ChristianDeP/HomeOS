@@ -1,0 +1,130 @@
+.wx-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  min-height: 11rem;
+}
+
+.wx-sunny {
+  background: linear-gradient(160deg, #f6d58a 0%, #e8b35a 45%, #c9893a 100%);
+}
+
+.wx-cloudy {
+  background: linear-gradient(160deg, #9aa7b5 0%, #6f7d8c 55%, #4d5a68 100%);
+}
+
+.wx-partly {
+  background: linear-gradient(160deg, #d7e6f5 0%, #9eb6cc 50%, #6f8aa3 100%);
+}
+
+.wx-rainy {
+  background: linear-gradient(160deg, #5d7188 0%, #3f5268 60%, #2c3b4d 100%);
+}
+
+.wx-windy {
+  background: linear-gradient(160deg, #b9c4b0 0%, #879684 55%, #5f6d5c 100%);
+}
+
+.wx-night {
+  background: linear-gradient(160deg, #1d2430 0%, #2c3646 55%, #3d4a5c 100%);
+}
+
+.wx-sun {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff6d0, #f0c14b 55%, #d89a2a 100%);
+  top: 1.2rem;
+  right: 1.4rem;
+  animation: wx-pulse 4s ease-in-out infinite;
+  box-shadow: 0 0 40px rgba(255, 220, 120, 0.45);
+}
+
+.wx-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 9999px;
+  filter: blur(0.2px);
+  animation: wx-drift 18s linear infinite;
+}
+
+.wx-cloud::before,
+.wx-cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: inherit;
+}
+
+.wx-cloud-a {
+  width: 7rem;
+  height: 2.4rem;
+  top: 2.2rem;
+  left: -2rem;
+}
+
+.wx-cloud-a::before {
+  width: 2.8rem;
+  height: 2.8rem;
+  top: -1.4rem;
+  left: 1.2rem;
+}
+
+.wx-cloud-a::after {
+  width: 3.4rem;
+  height: 3.4rem;
+  top: -1.7rem;
+  left: 3.2rem;
+}
+
+.wx-cloud-b {
+  width: 5.5rem;
+  height: 1.9rem;
+  top: 4.8rem;
+  left: 30%;
+  opacity: 0.75;
+  animation-duration: 26s;
+  animation-direction: reverse;
+}
+
+.wx-cloud-b::before {
+  width: 2.2rem;
+  height: 2.2rem;
+  top: -1.1rem;
+  left: 0.9rem;
+}
+
+.wx-cloud-b::after {
+  width: 2.7rem;
+  height: 2.7rem;
+  top: -1.3rem;
+  left: 2.4rem;
+}
+
+.wx-wind-line {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: wx-wind 2.4s linear infinite;
+}
+
+.wx-wind-1 { top: 28%; left: -40%; width: 45%; animation-delay: 0s; }
+.wx-wind-2 { top: 48%; left: -50%; width: 55%; animation-delay: 0.7s; }
+.wx-wind-3 { top: 68%; left: -35%; width: 40%; animation-delay: 1.3s; }
+
+@keyframes wx-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(120%); }
+}
+
+@keyframes wx-wind {
+  from { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translateX(220%); opacity: 0; }
+}
+
+@keyframes wx-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}

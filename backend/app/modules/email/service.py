@@ -3,10 +3,10 @@
 import secrets
 from datetime import date, timedelta
 
+from fastapi import Request
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
 from app.core.exceptions import NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.core.time import utcnow
@@ -15,6 +15,7 @@ from app.modules.email.errors import MailSyncError
 from app.modules.email.models import EmailConnection, EmailEvent, OAuthState
 from app.modules.email.parser import InboundEmail, ParsedEvent, extract_events
 from app.modules.email.schemas import EmailEventResponse, EmailProviderStatus, EmailStatusResponse
+from app.modules.email.urls import configured_public_url, public_url_from_request, settings_url
 
 logger = get_logger(__name__)
 
@@ -23,11 +24,9 @@ RECENT_LIMIT = 20
 SYNC_WINDOW = timedelta(days=7)
 
 
-def _public_url() -> str:
-    return settings.APP_PUBLIC_URL.rstrip("/") or "http://localhost"
-
-
 def provider_configured(provider: str) -> bool:
+    from app.core.config import settings
+
     if provider == "gmail":
         return bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)
     if provider == "outlook":
@@ -56,6 +55,7 @@ def to_response(row: EmailEvent) -> EmailEventResponse:
 async def get_status(db: AsyncSession) -> EmailStatusResponse:
     rows = list((await db.scalars(select(EmailConnection))).all())
     by_provider = {row.provider: row for row in rows}
+    public = configured_public_url()
 
     def one(provider: str) -> EmailProviderStatus:
         row = by_provider.get(provider)
@@ -72,51 +72,56 @@ async def get_status(db: AsyncSession) -> EmailStatusResponse:
     return EmailStatusResponse(
         gmail=one("gmail"),
         outlook=one("outlook"),
-        public_url=_public_url(),
-        gmail_redirect_uri=gmail.redirect_uri(),
-        outlook_redirect_uri=outlook.redirect_uri(),
+        public_url=public,
+        gmail_redirect_uri=gmail.redirect_uri(public),
+        outlook_redirect_uri=outlook.redirect_uri(public),
     )
 
 
-async def begin_connect(db: AsyncSession, provider: str) -> str:
+async def begin_connect(db: AsyncSession, provider: str, request: Request) -> str:
     _check_provider(provider)
     if not provider_configured(provider):
-        raise ValidationError(f"{provider} is not configured. Add its OAuth client to .env and restart.")
+        raise ValidationError(
+            f"{provider} is not configured. Set its client id and secret in .env, "
+            "restart docker compose, and register the redirect URI shown in Settings."
+        )
+    public = public_url_from_request(request)
     cutoff = utcnow() - timedelta(minutes=15)
     stale = list((await db.scalars(select(OAuthState).where(OAuthState.created_at < cutoff))).all())
     for row in stale:
         await db.delete(row)
     state = secrets.token_urlsafe(32)
-    db.add(OAuthState(state=state, provider=provider, created_at=utcnow()))
+    db.add(OAuthState(state=state, provider=provider, public_base=public, created_at=utcnow()))
     await db.flush()
     if provider == "gmail":
-        return gmail.authorize_url(state)
-    return outlook.authorize_url(state)
+        return gmail.authorize_url(state, public)
+    return outlook.authorize_url(state, public)
 
 
 async def complete_connect(db: AsyncSession, provider: str, code: str | None, state: str | None) -> str:
     """Store tokens and return the settings URL to send the browser to."""
-    settings_url = f"{_public_url()}/settings"
+    public = configured_public_url()
     _check_provider(provider)
     if not code or not state:
-        return f"{settings_url}?email=error"
+        return settings_url(public, "error")
     saved = await db.get(OAuthState, state)
     if saved is None or saved.provider != provider:
-        return f"{settings_url}?email=error"
+        return settings_url(public, "error")
+    public = saved.public_base or public
     await db.delete(saved)
     try:
         if provider == "gmail":
-            bundle = await gmail.exchange_code(code)
+            bundle = await gmail.exchange_code(code, public)
             address = await gmail.fetch_address(bundle.access_token)
         else:
-            bundle = await outlook.exchange_code(code)
+            bundle = await outlook.exchange_code(code, public)
             address = await outlook.fetch_address(bundle.access_token)
     except MailSyncError:
         logger.warning("Email connect failed for %s", provider)
-        return f"{settings_url}?email=error"
+        return settings_url(public, "error")
     if not bundle.refresh_token:
         logger.warning("Email connect for %s returned no refresh token", provider)
-        return f"{settings_url}?email=error"
+        return settings_url(public, "error")
 
     connection = await db.scalar(select(EmailConnection).where(EmailConnection.provider == provider))
     if connection is None:
@@ -137,7 +142,7 @@ async def complete_connect(db: AsyncSession, provider: str, code: str | None, st
         connection.last_error = None
     await db.flush()
     await sync_connection(db, connection)
-    return f"{settings_url}?email=connected"
+    return settings_url(public, "connected")
 
 
 async def disconnect(db: AsyncSession, provider: str) -> None:

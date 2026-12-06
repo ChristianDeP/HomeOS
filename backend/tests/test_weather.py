@@ -23,3 +23,10 @@ async def test_weather_response_shape(client):
     assert isinstance(data["condition"], str)
     assert isinstance(data["icon"], str)
     assert data["location"] == "Guernsey"
+    assert "wind_direction" in data
+    assert "wind_compass" in data
+    assert "hourly" in data
+    assert "tides" in data
+    assert "Open-Meteo" in data["tide_source"]
+    assert isinstance(data["hourly"], list)
+    assert isinstance(data["tides"], list)

@@ -1,8 +1,7 @@
 """Home clock for HomeOS.
 
 The household clock is Europe/London. It is not a setting: prayer highlighting,
-schedules, and email event times all use this zone. World clocks in the header
-are a fixed list and convert themselves.
+schedules, weather hours, tides, and email event times all use this zone.
 """
 
 from datetime import UTC, datetime
