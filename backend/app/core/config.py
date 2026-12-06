@@ -22,9 +22,21 @@ class Settings(BaseSettings):
 
     API_V1_PREFIX: str = "/api/v1"
 
-    WEATHER_LATITUDE: float = 51.5074
-    WEATHER_LONGITUDE: float = -0.1278
+    # St Peter Port, Guernsey. Prayer times use the same coordinates.
+    # The home time zone is Europe/London and is fixed in app.core.time.
+    WEATHER_LATITUDE: float = 49.4542
+    WEATHER_LONGITUDE: float = -2.5361
+    WEATHER_LOCATION_NAME: str = "Guernsey"
     WEATHER_CACHE_MINUTES: int = 30
+
+    # Optional email connector. Empty values leave the app fully usable.
+    # Tokens from OAuth are stored in the local database, not here.
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    MICROSOFT_CLIENT_ID: str = ""
+    MICROSOFT_CLIENT_SECRET: str = ""
+    # Origin you open in the browser, with no path. Docker on port 80 uses http://localhost.
+    APP_PUBLIC_URL: str = "http://localhost"
 
 
 settings = Settings()

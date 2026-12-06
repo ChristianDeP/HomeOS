@@ -4,6 +4,7 @@ from app.api.v1.health import router as health_router
 from app.modules.bins.router import router as bins_router
 from app.modules.calendar.birthday_router import router as birthdays_router
 from app.modules.calendar.calendar_router import router as calendar_router
+from app.modules.email.router import router as email_router
 from app.modules.members.router import router as members_router
 from app.modules.notes.router import router as notes_router
 from app.modules.prayer.router import router as prayer_router
@@ -22,6 +23,7 @@ v1_router.include_router(store_router)
 v1_router.include_router(quick_add_router)
 v1_router.include_router(notes_router)
 v1_router.include_router(weather_router)
+v1_router.include_router(email_router)
 v1_router.include_router(prayer_router)
 v1_router.include_router(birthdays_router)
 v1_router.include_router(calendar_router)

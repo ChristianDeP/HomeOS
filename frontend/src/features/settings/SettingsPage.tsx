@@ -13,6 +13,7 @@ import StoreList from "./StoreList";
 import BinModal from "./BinModal";
 import BinList from "./BinList";
 import AddQuickAddModal from "./AddQuickAddModal";
+import EmailSettings from "./EmailSettings";
 import { toDateKey, parseLocalDate, addDays, nextCollectionDate, weekLabel, upcomingWeekLabel, formatShortDate } from "../dashboard/binDates";
 import type { CreateBinPayload } from "../../api/bins";
 import type { Member, Store, Bin } from "../../types";
@@ -220,6 +221,8 @@ export default function SettingsPage() {
             )}
           </div>
         </Card>
+
+        <EmailSettings />
 
         <Card title="Quick-Add Items">
           {quickAddItems.length === 0 ? (

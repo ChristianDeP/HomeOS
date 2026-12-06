@@ -11,3 +11,4 @@ class WeatherResponse(BaseModel):
     temp_high: float = 0
     temp_low: float = 0
     is_day: bool = True
+    location: str = "Guernsey"

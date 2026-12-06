@@ -6,5 +6,6 @@ export function useCalendarDate(date: string | null) {
     queryKey: ["calendar", date],
     queryFn: () => fetchCalendarByDate(date!),
     enabled: date !== null,
+    refetchInterval: 60_000,
   });
 }

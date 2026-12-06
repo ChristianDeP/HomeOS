@@ -4,7 +4,9 @@ import { Button, LoadingSpinner, IconButton, TrashIcon } from "../../components"
 import { useCalendarDate } from "../../hooks/useCalendar";
 import { useCreateBirthday, useDeleteBirthday } from "../../hooks/useBirthdays";
 import AddBirthdayModal from "./AddBirthdayModal";
+import { londonToday } from "../../lib/time";
 import { DAYS, MONTHS, getDaysInMonth, getFirstDayOfMonth } from "./calendarUtils";
+import ScheduleEventList from "./ScheduleEventList";
 
 interface CalendarModalProps {
   open: boolean;
@@ -12,12 +14,12 @@ interface CalendarModalProps {
 }
 
 export default function CalendarModal({ open, onClose }: CalendarModalProps) {
-  const today = new Date();
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const today = londonToday();
+  const [viewYear, setViewYear] = useState(today.year);
+  const [viewMonth, setViewMonth] = useState(today.month);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
-  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(today.month);
+  const [selectedYear, setSelectedYear] = useState(today.year);
   const [direction, setDirection] = useState(0);
   const touchStartY = useRef(0);
 
@@ -33,6 +35,7 @@ export default function CalendarModal({ open, onClose }: CalendarModalProps) {
   const { data: calendarData, isLoading: calendarLoading } = useCalendarDate(selectedDateStr);
   const dateTasks = calendarData?.tasks ?? [];
   const dateBirthdays = calendarData?.birthdays ?? [];
+  const dateEvents = calendarData?.events ?? [];
   const createBirthday = useCreateBirthday();
   const deleteBirthday = useDeleteBirthday();
   const [birthdayModalOpen, setBirthdayModalOpen] = useState(false);
@@ -55,9 +58,9 @@ export default function CalendarModal({ open, onClose }: CalendarModalProps) {
   const isToday = (day: number | null) => {
     if (day === null) return false;
     return (
-      day === today.getDate() &&
-      viewMonth === today.getMonth() &&
-      viewYear === today.getFullYear()
+      day === today.day &&
+      viewMonth === today.month &&
+      viewYear === today.year
     );
   };
 
@@ -86,12 +89,13 @@ export default function CalendarModal({ open, onClose }: CalendarModalProps) {
   }
 
   function goToday() {
+    const current = londonToday();
     setDirection(0);
-    setViewYear(today.getFullYear());
-    setViewMonth(today.getMonth());
-    setSelectedDay(today.getDate());
-    setSelectedMonth(today.getMonth());
-    setSelectedYear(today.getFullYear());
+    setViewYear(current.year);
+    setViewMonth(current.month);
+    setSelectedDay(current.day);
+    setSelectedMonth(current.month);
+    setSelectedYear(current.year);
   }
 
   function handleAddBirthday(name: string) {
@@ -105,11 +109,12 @@ export default function CalendarModal({ open, onClose }: CalendarModalProps) {
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
-      setViewYear(today.getFullYear());
-      setViewMonth(today.getMonth());
-      setSelectedDay(today.getDate());
-      setSelectedMonth(today.getMonth());
-      setSelectedYear(today.getFullYear());
+      const current = londonToday();
+      setViewYear(current.year);
+      setViewMonth(current.month);
+      setSelectedDay(current.day);
+      setSelectedMonth(current.month);
+      setSelectedYear(current.year);
     } else {
       document.body.style.overflow = "";
     }
@@ -272,6 +277,14 @@ export default function CalendarModal({ open, onClose }: CalendarModalProps) {
               {selectedDay !== null && isViewingSelectedMonth && (
                 <div className="flex-1 overflow-y-auto px-6">
                 <div className="pt-3 border-t border-border">
+                  {dateEvents.length > 0 && (
+                    <>
+                      <h3 className="text-sm font-semibold text-text-muted mb-2">
+                        Schedule
+                      </h3>
+                      <ScheduleEventList events={dateEvents} />
+                    </>
+                  )}
                   <h3 className="text-sm font-semibold text-text-muted mb-2">
                     Tasks for {formatSelectedDate()}
                   </h3>

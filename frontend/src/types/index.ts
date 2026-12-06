@@ -79,10 +79,38 @@ export interface UpcomingBirthday {
   days_until: number;
 }
 
+export interface ScheduleEvent {
+  id: number;
+  title: string;
+  event_date: string;
+  time: string | null;
+  location: string | null;
+  source_url: string;
+  needs_review: boolean;
+  provider: string;
+}
+
 export interface CalendarDateResponse {
   date: string;
   tasks: Task[];
   birthdays: Birthday[];
+  events: ScheduleEvent[];
+}
+
+export interface EmailProviderStatus {
+  configured: boolean;
+  connected: boolean;
+  email: string | null;
+  last_error: string | null;
+  last_synced_at: string | null;
+}
+
+export interface EmailStatus {
+  gmail: EmailProviderStatus;
+  outlook: EmailProviderStatus;
+  public_url: string;
+  gmail_redirect_uri: string;
+  outlook_redirect_uri: string;
 }
 
 export interface Weather {
@@ -95,6 +123,7 @@ export interface Weather {
   temp_high: number;
   temp_low: number;
   is_day: boolean;
+  location: string;
 }
 
 export interface PrayerTime {

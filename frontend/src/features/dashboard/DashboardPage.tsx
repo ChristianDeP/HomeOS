@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { PullToRefresh } from "../../components";
 import WeatherCard from "./WeatherCard";
+import ScheduleCard from "./ScheduleCard";
 import CalendarWidget from "../calendar/CalendarWidget";
 import CalendarModal from "../calendar/CalendarModal";
 import PrayerTimesBar from "./PrayerTimesBar";
@@ -22,6 +23,7 @@ export default function DashboardPage() {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
       queryClient.invalidateQueries({ queryKey: ["birthdays"] });
       queryClient.invalidateQueries({ queryKey: ["bins"] });
+      queryClient.invalidateQueries({ queryKey: ["calendar"] });
     }, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [queryClient]);
@@ -35,6 +37,7 @@ export default function DashboardPage() {
       queryClient.invalidateQueries({ queryKey: ["notes"] }),
       queryClient.invalidateQueries({ queryKey: ["birthdays"] }),
       queryClient.invalidateQueries({ queryKey: ["bins"] }),
+      queryClient.invalidateQueries({ queryKey: ["calendar"] }),
     ]);
   }, [queryClient]);
 
@@ -45,6 +48,7 @@ export default function DashboardPage() {
           <WeatherCard />
           <CalendarWidget onExpand={() => setCalendarOpen(true)} />
         </div>
+        <ScheduleCard />
         <PrayerTimesBar />
         <BinCollectionCard />
         <BirthdayCard />

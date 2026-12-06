@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react";
 import { Card } from "../../components";
+import { londonToday } from "../../lib/time";
 import { DAYS, MONTHS, getDaysInMonth, getFirstDayOfMonth } from "./calendarUtils";
 
 export default function CalendarWidget({ onExpand }: { onExpand?: () => void }) {
-  const today = new Date();
-  const [viewYear] = useState(today.getFullYear());
-  const [viewMonth] = useState(today.getMonth());
+  const today = londonToday();
+  const [viewYear] = useState(today.year);
+  const [viewMonth] = useState(today.month);
 
   const grid = useMemo(() => {
     const daysInMonth = getDaysInMonth(viewYear, viewMonth);
@@ -25,9 +26,9 @@ export default function CalendarWidget({ onExpand }: { onExpand?: () => void }) 
   const isToday = (day: number | null) => {
     if (day === null) return false;
     return (
-      day === today.getDate() &&
-      viewMonth === today.getMonth() &&
-      viewYear === today.getFullYear()
+      day === today.day &&
+      viewMonth === today.month &&
+      viewYear === today.year
     );
   };
 
