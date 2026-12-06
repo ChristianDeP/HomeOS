@@ -8,7 +8,7 @@ export default function WeatherPage() {
   const swipe = useSwipeTabs(null, "/news");
 
   return (
-    <div {...swipe} className="space-y-4 touch-pan-y">
+    <div {...swipe} className="space-y-4 touch-pan-y font-weather">
       <PageHeader title="Weather" />
       <p className="text-sm text-text-muted -mt-2">St Peter Port, Guernsey · swipe for News</p>
 

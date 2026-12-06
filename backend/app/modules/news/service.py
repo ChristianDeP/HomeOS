@@ -1,11 +1,10 @@
-"""Daily news for the kitchen dashboard.
+"""Daily news for the Woodcote kitchen dashboard.
 
 Sources (no API keys):
-- BBC News top stories RSS: https://feeds.bbci.co.uk/news/rss.xml
-- The Guardian UK RSS: https://www.theguardian.com/uk/rss
-
-Stories that share enough title words are grouped so one card can list multiple
-sources. The summary is taken from the publishers' own feed descriptions.
+- BBC News top stories RSS
+- The Guardian UK RSS
+- Sky News home RSS
+- The Independent UK news RSS
 """
 
 from __future__ import annotations
@@ -20,17 +19,20 @@ from html import unescape
 import httpx
 
 from app.core.logging import get_logger
-from app.modules.news.schemas import NewsFeedResponse, NewsSource, NewsStory
+from app.modules.news.schemas import NewsFeedResponse, NewsStory
+from app.modules.news.synthesis import compose_story, rss_item_body
 
 logger = get_logger(__name__)
 
 FEEDS = (
     ("BBC News", "https://feeds.bbci.co.uk/news/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/uk/rss"),
+    ("Sky News", "https://feeds.skynews.com/feeds/rss/home.xml"),
+    ("The Independent", "https://www.independent.co.uk/news/uk/rss"),
 )
 CACHE_SECONDS = 15 * 60
 MAX_STORIES = 12
-USER_AGENT = "HomeOS/1.5 (kitchen-dashboard; local self-hosted)"
+USER_AGENT = "Woodcote/1.5 (kitchen-dashboard; local self-hosted)"
 
 _cache: dict[str, NewsFeedResponse | float] = {}
 _STOP = {
@@ -71,11 +73,16 @@ def _parse_rss(xml_text: str, source: str) -> list[RawItem]:
     for item in root.findall("./channel/item"):
         title = _clean_text(item.findtext("title") or "")
         link = (item.findtext("link") or "").strip()
-        description = _clean_text(item.findtext("description") or "")
+        raw_body = _clean_text(rss_item_body(item))
+        description = raw_body or _clean_text(item.findtext("description") or "")
         if not title or not link:
             continue
-        # Drop trailing " - Source" sometimes embedded in Google-style titles.
-        title = re.sub(r"\s+[—|-]\s+(BBC News|The Guardian)\s*$", "", title, flags=re.I)
+        title = re.sub(
+            r"\s+[—|-]\s+(BBC News|The Guardian|Sky News|The Independent)\s*$",
+            "",
+            title,
+            flags=re.I,
+        )
         items.append(RawItem(source=source, title=title, summary=description, url=link))
     return items
 
@@ -98,30 +105,9 @@ def _cluster(items: list[RawItem]) -> list[NewsStory]:
 
     stories: list[NewsStory] = []
     for cluster in clusters:
-        lead = max(cluster, key=lambda item: len(item.summary))
-        summary = lead.summary
-        if not summary:
-            summary = f"{lead.title}."
-        # Keep summaries brief without inventing new claims.
-        if len(summary) > 280:
-            clipped = summary[:277].rsplit(" ", 1)[0]
-            summary = f"{clipped}…"
-        sources: list[NewsSource] = []
-        seen: set[str] = set()
-        for item in cluster:
-            if item.source in seen:
-                continue
-            seen.add(item.source)
-            sources.append(NewsSource(name=item.source, url=item.url))
+        lead = max(cluster, key=lambda row: len(row.summary))
         digest = hashlib.sha1(lead.title.lower().encode()).hexdigest()[:12]
-        stories.append(
-            NewsStory(
-                id=digest,
-                title=lead.title,
-                summary=summary,
-                sources=sources,
-            )
-        )
+        stories.append(compose_story(cluster, digest))
         if len(stories) >= MAX_STORIES:
             break
     return stories
@@ -138,7 +124,9 @@ async def get_news() -> NewsFeedResponse:
 
     collected: list[RawItem] = []
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as client:
+        async with httpx.AsyncClient(
+            timeout=15, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+        ) as client:
             for source, url in FEEDS:
                 try:
                     response = await client.get(url)

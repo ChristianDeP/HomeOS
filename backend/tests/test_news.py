@@ -21,10 +21,13 @@ async def test_news_response_shape(client):
     assert "BBC" in data["source_note"]
     assert "Guardian" in data["source_note"]
     assert isinstance(data["stories"], list)
+    assert "Independent" in data["source_note"] or "Sky" in data["source_note"]
     if data["stories"]:
         story = data["stories"][0]
         assert story["title"]
         assert story["summary"]
+        assert story["body"]
+        assert "\n" in story["body"] or len(story["body"]) > 80
         assert story["sources"]
         assert story["sources"][0]["name"]
         assert story["sources"][0]["url"].startswith("http")

@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #F4E8D5;
-  --color-surface: #FFF8ED;
-  --color-surface-dim: #FFFCF6;
-  --color-primary: #B9783E;
-  --color-primary-light: #E7C79F;
-  --color-primary-dark: #9A6330;
-  --color-accent-pale: #F3DFC2;
-  --color-text: #3D2E22;
-  --color-text-muted: #75695D;
-  --color-text-faint: #9A8C7D;
-  --color-nav: #3D2E22;
-  --color-border: #E3D2BA;
-  --color-divider: #EADCC8;
-  --color-success: #55A85C;
-  --color-warning: #D99035;
-  --color-danger: #C94C42;
+  --color-background: #EFE4D3;
+  --color-surface: #FFFAF0;
+  --color-surface-dim: #FFF6E8;
+  --color-primary: #8B5A2E;
+  --color-primary-light: #D4B896;
+  --color-primary-dark: #6E4522;
+  --color-accent-pale: #E8D5BC;
+  --color-text: #2C2118;
+  --color-text-muted: #5C5046;
+  --color-text-faint: #8A7D71;
+  --color-nav: #2C2118;
+  --color-border: #D9C4A8;
+  --color-divider: #E6D4BC;
+  --color-success: #4A8F4F;
+  --color-warning: #C9842E;
+  --color-danger: #B03D35;
+  --font-title: "Cormorant Garamond", "Times New Roman", serif;
+  --font-clock: "Cormorant Garamond", Georgia, serif;
+  --font-news: "Libre Baskerville", Georgia, serif;
+  --font-weather: "DM Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
 }
 
 * {
@@ -42,7 +47,24 @@ html {
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+.font-title {
+  font-family: var(--font-title);
+}
+
+.font-clock {
+  font-family: var(--font-clock);
+}
+
+.font-news {
+  font-family: var(--font-news);
+}
+
+.font-weather {
+  font-family: var(--font-weather);
 }

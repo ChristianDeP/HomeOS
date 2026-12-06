@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePrayerTimes } from "../hooks/usePrayerTimes";
 import {
   HomeIcon,
   CheckCircleIcon,
@@ -11,7 +10,7 @@ import {
   SettingsIcon,
 } from "../components";
 import { TAP_SPRING } from "../constants";
-import { formatLondonDate } from "../lib/time";
+import { formatWoodcoteDate } from "../lib/time";
 import UkClock from "../features/clocks/UkClock";
 
 const navItems = [
@@ -26,7 +25,6 @@ const navItems = [
 export default function AppLayout() {
   const location = useLocation();
   const [now, setNow] = useState(new Date());
-  const { data: prayerData } = usePrayerTimes();
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 1_000);
@@ -35,15 +33,15 @@ export default function AppLayout() {
 
   return (
     <div className="flex flex-col h-dvh bg-background text-text transition-colors">
-      <header className="px-4 py-3 shrink-0 border-b border-border">
+      <header className="px-4 py-3 shrink-0 border-b border-border bg-surface/80">
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="text-lg font-bold text-text">HomeOS</span>
-            <div className="text-xs sm:text-sm text-text-muted truncate">
-              {prayerData?.hijri_date && <span>{prayerData.hijri_date}</span>}
-              {prayerData?.hijri_date && <span> | </span>}
-              <span>{formatLondonDate(now)}</span>
-            </div>
+          <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
+            <span className="font-title text-2xl sm:text-3xl font-semibold text-text tracking-tight">
+              Woodcote
+            </span>
+            <span className="font-clock text-base sm:text-lg text-text-muted">
+              {formatWoodcoteDate(now)}
+            </span>
           </div>
           <UkClock now={now} />
         </div>

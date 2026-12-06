@@ -8,22 +8,35 @@ export default function NewsPage() {
   const stories = data?.stories ?? [];
 
   return (
-    <div {...swipe} className="space-y-4 touch-pan-y">
+    <div {...swipe} className="space-y-4 touch-pan-y font-news">
       <PageHeader title="News" />
-      <p className="text-sm text-text-muted -mt-2">Today's big stories · swipe for Weather</p>
+      <p className="text-sm text-text-muted -mt-2 font-weather">
+        Today's briefing · swipe for Weather
+      </p>
 
       {isLoading && <LoadingSpinner />}
       {!isLoading && stories.length === 0 && (
         <p className="text-text-muted">No headlines available right now.</p>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {stories.map((story) => (
-          <article key={story.id} className="rounded-2xl border border-border bg-surface p-4">
-            <h2 className="text-lg font-semibold text-text">{story.title}</h2>
-            <p className="text-sm text-text-muted mt-2 leading-relaxed">{story.summary}</p>
-            <div className="mt-3 pt-2 border-t border-border">
-              <p className="text-xs font-semibold text-text-muted mb-1">Sources</p>
+          <article
+            key={story.id}
+            className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
+          >
+            <h2 className="text-xl sm:text-2xl font-bold text-text leading-snug">
+              {story.title}
+            </h2>
+            <div className="mt-4 space-y-3 text-[0.95rem] sm:text-base leading-relaxed text-text">
+              {story.body.split("\n\n").map((paragraph) => (
+                <p key={`${story.id}-${paragraph.slice(0, 32)}`}>{paragraph}</p>
+              ))}
+            </div>
+            <div className="mt-5 pt-3 border-t border-border">
+              <p className="text-xs font-semibold uppercase tracking-wide text-text-muted mb-2">
+                Sources
+              </p>
               <ul className="space-y-1">
                 {story.sources.map((source) => (
                   <li key={`${story.id}-${source.name}`}>
@@ -31,7 +44,7 @@ export default function NewsPage() {
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-primary"
+                      className="text-sm text-primary underline-offset-2 hover:underline"
                     >
                       {source.name}
                     </a>
@@ -44,7 +57,7 @@ export default function NewsPage() {
       </div>
 
       {data?.source_note && (
-        <p className="text-xs text-text-muted pb-4">{data.source_note}</p>
+        <p className="text-xs text-text-muted pb-4 leading-relaxed">{data.source_note}</p>
       )}
     </div>
   );

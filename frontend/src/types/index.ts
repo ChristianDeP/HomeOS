@@ -179,6 +179,7 @@ export interface NewsStory {
   id: string;
   title: string;
   summary: string;
+  body: string;
   sources: NewsSource[];
 }
 

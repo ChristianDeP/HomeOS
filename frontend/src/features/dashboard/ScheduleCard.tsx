@@ -19,7 +19,7 @@ export default function ScheduleCard() {
     <div className="h-full min-h-[11rem]">
       <Card title="Schedule">
         {events.length === 0 ? (
-          <p className="text-sm text-text-muted">Nothing from email today.</p>
+          <p className="text-sm text-text-muted">Nothing on the schedule today</p>
         ) : (
           <ScheduleEventList events={events} />
         )}
