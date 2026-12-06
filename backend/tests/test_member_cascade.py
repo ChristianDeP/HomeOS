@@ -92,7 +92,6 @@ async def test_full_flow_create_assign_rotate(client):
 
     await client.post("/api/v1/tasks", json={"title": "Dishes", "assigned_to": danial["id"]})
     await client.post("/api/v1/tasks", json={"title": "Vacuum", "assigned_to": ali["id"]})
-    await client.post("/api/v1/shopping", json={"name": "Milk"})
     await client.post("/api/v1/notes", json={"content": "Buy vegetables", "author_id": danial["id"]})
 
     tasks = (await client.get("/api/v1/tasks")).json()
@@ -104,9 +103,6 @@ async def test_full_flow_create_assign_rotate(client):
     assignments = {t["title"]: t["member"]["name"] for t in tasks}
     assert assignments["Dishes"] == "Ali"
     assert assignments["Vacuum"] == "Danial"
-
-    shopping = (await client.get("/api/v1/shopping")).json()
-    assert len(shopping) == 1
 
     notes = (await client.get("/api/v1/notes")).json()
     assert notes[0]["author"]["name"] == "Danial"

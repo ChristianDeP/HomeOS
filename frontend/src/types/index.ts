@@ -25,36 +25,6 @@ export interface Task {
   member: MemberSummary | null;
 }
 
-export interface Store {
-  id: number;
-  name: string;
-  colour: string;
-  created_at: string;
-}
-
-export interface StoreSummary {
-  id: number;
-  name: string;
-  colour: string;
-}
-
-export interface ShoppingItem {
-  id: number;
-  name: string;
-  is_purchased: boolean;
-  purchased_at: string | null;
-  store_id: number | null;
-  created_at: string;
-  store: StoreSummary | null;
-}
-
-export interface QuickAddItem {
-  id: number;
-  name: string;
-  emoji: string;
-  sort_order: number;
-}
-
 export interface Note {
   id: number;
   content: string;
@@ -113,17 +83,40 @@ export interface EmailStatus {
   outlook_redirect_uri: string;
 }
 
+export interface TideEvent {
+  time: string;
+  height_m: number;
+  type: "high" | "low" | string;
+}
+
+export interface HourlyWeather {
+  time: string;
+  temperature: number;
+  rain_chance: number;
+  weather_code: number;
+  wind_speed: number;
+  wind_direction: number;
+}
+
 export interface Weather {
   temperature: number;
   condition: string;
   icon: string;
   wind_speed: number;
+  wind_direction: number;
+  wind_compass: string;
   feels_like: number;
   rain_chance: number;
   temp_high: number;
   temp_low: number;
   is_day: boolean;
   location: string;
+  latitude: number;
+  longitude: number;
+  hourly: HourlyWeather[];
+  tides: TideEvent[];
+  tide_source: string;
+  tide_note: string;
 }
 
 export interface PrayerTime {
@@ -175,4 +168,21 @@ export interface BinCollection {
 export interface BinScheduleResponse {
   alternating: boolean;
   collections: BinCollection[];
+}
+
+export interface NewsSource {
+  name: string;
+  url: string;
+}
+
+export interface NewsStory {
+  id: string;
+  title: string;
+  summary: string;
+  sources: NewsSource[];
+}
+
+export interface NewsFeed {
+  stories: NewsStory[];
+  source_note: string;
 }

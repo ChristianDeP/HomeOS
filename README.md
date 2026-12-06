@@ -1,12 +1,12 @@
 # HomeOS
 
-A self-hosted family operating system for a kitchen touchscreen. Manages household tasks, shopping lists, notes, prayer times, bin collections, and birthdays from a single shared display.
+A self-hosted family operating system for a kitchen touchscreen. Manages household tasks, notes, weather, news, prayer times, bin collections, birthdays, and an optional email schedule from a single shared display.
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.jpeg" width="380" alt="Dashboard with weather, calendar, prayer times and bin collection" />
-  <img src="docs/screenshots/dashboard-scrolled.jpeg" width="380" alt="Dashboard scrolled to tasks, shopping list and notes" />
+  <img src="docs/screenshots/dashboard.jpeg" width="380" alt="Dashboard with weather, news headlines, schedule and calendar" />
+  <img src="docs/screenshots/dashboard-scrolled.jpeg" width="380" alt="Dashboard scrolled to tasks and notes" />
 </p>
 
 <p align="center">
@@ -15,13 +15,7 @@ A self-hosted family operating system for a kitchen touchscreen. Manages househo
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/shopping.jpeg" width="380" alt="Shopping" />
-  <img src="docs/screenshots/settings.jpeg" width="380" alt="Settings with household members and stores" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/settings-1.jpeg" width="380" alt="Bin collection settings" />
-  <img src="docs/screenshots/settings-2.jpeg" width="380" alt="Quick-add items settings" />
+  <img src="docs/screenshots/settings.jpeg" width="380" alt="Settings with household members and email" />
 </p>
 
 ## Tech Stack
@@ -40,13 +34,26 @@ cp .env.example .env
 docker compose up --build
 ```
 
-## World clocks
+Open `http://localhost`.
 
-The header shows four clocks, in this order: **UK**, **New York**, **China**, and **Australia**. Each clock uses that region's time zone, so daylight saving changes on its own. The date, prayer highlight, and schedule stay on UK time (`Europe/London`).
+## Time
+
+The header shows **UK time only** (`Europe/London`). The date, prayer highlight, schedule, weather hours, and tides all use UK time.
 
 ## Weather
 
 The default location is **St Peter Port, Guernsey** (latitude `49.4542`, longitude `-2.5361`). The dashboard labels it Guernsey. Change `WEATHER_LATITUDE`, `WEATHER_LONGITUDE`, and `WEATHER_LOCATION_NAME` in `.env` if you need somewhere else. Prayer times use the same coordinates.
+
+The Weather tab shows outside temperature, wind strength and direction, hourly chance of rain, and tide times/heights. Forecast data comes from the **Open-Meteo Forecast API**. Tide extrema are derived from the **Open-Meteo Marine API** (`sea_level_height_msl`, Meteo-France SMOC). Neither needs an API key. Tap the weather box on the dashboard, or swipe from News, to open the Weather tab.
+
+## News
+
+The News tab and the dashboard news box pull real headlines from:
+
+- BBC News top stories RSS: `https://feeds.bbci.co.uk/news/rss.xml`
+- The Guardian UK RSS: `https://www.theguardian.com/uk/rss`
+
+No API key. Matching stories are clustered so one card can list both sources. Short summaries are taken from the publishers' own feed descriptions — nothing is invented. Tap the news box, or swipe from Weather, to open the News tab.
 
 ## Email connector
 
@@ -63,6 +70,12 @@ Newsletters, marketing, and anything unconfirmed or tentative are skipped. Each 
 
 Connecting reads recent mail straight away, then checks again every 15 minutes. Tokens stay in the local SQLite database on this machine. They are not sent to any other service.
 
+### Localhost OAuth (Docker on port 80)
+
+`docker-compose.yml` loads OAuth secrets from your host `.env` via `env_file`. Do not put blank `GOOGLE_*` / `MICROSOFT_*` defaults in the Compose `environment:` block — empty substitutions wipe real values from `.env`.
+
+`APP_PUBLIC_URL` must match the origin you open in the browser (for Docker: `http://localhost`, no path and no trailing slash). The redirect URI Google or Microsoft receives is built from that origin and must match the provider console exactly.
+
 ### Gmail
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and an OAuth consent screen. Add your Google account as a test user while the app is in testing.
@@ -71,7 +84,7 @@ Connecting reads recent mail straight away, then checks again every 15 minutes. 
 
    `http://localhost/api/v1/email/callback/gmail`
 
-4. Put the client id and secret in `.env`:
+4. Put the client id and secret in `.env` (never commit real secrets):
 
 ```
 APP_PUBLIC_URL=http://localhost
@@ -95,6 +108,7 @@ GOOGLE_CLIENT_SECRET=your-client-secret
 4. Add it to `.env`:
 
 ```
+APP_PUBLIC_URL=http://localhost
 MICROSOFT_CLIENT_ID=your-application-id
 MICROSOFT_CLIENT_SECRET=your-client-secret
 ```

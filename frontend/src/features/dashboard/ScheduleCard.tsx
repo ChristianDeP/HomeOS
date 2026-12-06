@@ -14,13 +14,16 @@ export default function ScheduleCard() {
 
   const { data } = useCalendarDate(today);
   const events = data?.events ?? [];
-  if (events.length === 0) {
-    return null;
-  }
 
   return (
-    <Card title="Schedule">
-      <ScheduleEventList events={events} />
-    </Card>
+    <div className="h-full min-h-[11rem]">
+      <Card title="Schedule">
+        {events.length === 0 ? (
+          <p className="text-sm text-text-muted">Nothing from email today.</p>
+        ) : (
+          <ScheduleEventList events={events} />
+        )}
+      </Card>
+    </div>
   );
 }

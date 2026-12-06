@@ -2,13 +2,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { PullToRefresh } from "../../components";
 import WeatherCard from "./WeatherCard";
+import NewsHeadlinesCard from "./NewsHeadlinesCard";
 import ScheduleCard from "./ScheduleCard";
 import CalendarWidget from "../calendar/CalendarWidget";
 import CalendarModal from "../calendar/CalendarModal";
 import PrayerTimesBar from "./PrayerTimesBar";
 import BinCollectionCard from "./BinCollectionCard";
 import TasksCard from "./TasksCard";
-import ShoppingCard from "./ShoppingCard";
 import NotesCard from "./NotesCard";
 import BirthdayCard from "../calendar/BirthdayCard";
 
@@ -19,11 +19,12 @@ export default function DashboardPage() {
   useEffect(() => {
     const interval = setInterval(() => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["shopping"] });
       queryClient.invalidateQueries({ queryKey: ["notes"] });
       queryClient.invalidateQueries({ queryKey: ["birthdays"] });
       queryClient.invalidateQueries({ queryKey: ["bins"] });
       queryClient.invalidateQueries({ queryKey: ["calendar"] });
+      queryClient.invalidateQueries({ queryKey: ["news"] });
+      queryClient.invalidateQueries({ queryKey: ["weather"] });
     }, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [queryClient]);
@@ -31,9 +32,9 @@ export default function DashboardPage() {
   const handleRefresh = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["weather"] }),
+      queryClient.invalidateQueries({ queryKey: ["news"] }),
       queryClient.invalidateQueries({ queryKey: ["prayer-times"] }),
       queryClient.invalidateQueries({ queryKey: ["tasks"] }),
-      queryClient.invalidateQueries({ queryKey: ["shopping"] }),
       queryClient.invalidateQueries({ queryKey: ["notes"] }),
       queryClient.invalidateQueries({ queryKey: ["birthdays"] }),
       queryClient.invalidateQueries({ queryKey: ["bins"] }),
@@ -44,16 +45,18 @@ export default function DashboardPage() {
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <WeatherCard />
-          <CalendarWidget onExpand={() => setCalendarOpen(true)} />
+          <NewsHeadlinesCard />
+          <ScheduleCard />
         </div>
-        <ScheduleCard />
-        <PrayerTimesBar />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <CalendarWidget onExpand={() => setCalendarOpen(true)} />
+          <PrayerTimesBar />
+        </div>
         <BinCollectionCard />
         <BirthdayCard />
         <TasksCard />
-        <ShoppingCard />
         <NotesCard />
       </div>
 

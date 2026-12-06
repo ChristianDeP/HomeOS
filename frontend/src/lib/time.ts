@@ -1,17 +1,6 @@
 /** Home time zone. Dates on the wall use this zone, not the browser zone. */
 export const HOME_TIME_ZONE = "Europe/London";
 
-/**
- * The only clocks the app shows, in display order.
- * Each entry uses the IANA zone so daylight saving is applied by that region.
- */
-export const WORLD_CLOCKS = [
-  { label: "UK", timeZone: "Europe/London" },
-  { label: "New York", timeZone: "America/New_York" },
-  { label: "China", timeZone: "Asia/Shanghai" },
-  { label: "Australia", timeZone: "Australia/Sydney" },
-] as const;
-
 export interface LondonDate {
   year: number;
   /** Month index, 0–11, matching the calendar widgets. */
@@ -53,9 +42,9 @@ export function formatLondonDate(now: Date): string {
   }).format(now);
 }
 
-export function formatTimeInZone(now: Date, timeZone: string): string {
+export function formatUkTime(now: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: HOME_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

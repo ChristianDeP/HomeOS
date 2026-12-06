@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.exceptions import ValidationError
 from app.modules.email import service
 from app.modules.email.schemas import EmailEventResponse, EmailStatusResponse
+from app.modules.email.urls import configured_public_url, settings_url
 
 router = APIRouter(prefix="/email", tags=["email"])
 
@@ -32,8 +34,11 @@ async def disconnect_email(provider: str, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/connect/{provider}")
-async def connect_email(provider: str, db: AsyncSession = Depends(get_db)):
-    url = await service.begin_connect(db, provider)
+async def connect_email(provider: str, request: Request, db: AsyncSession = Depends(get_db)):
+    try:
+        url = await service.begin_connect(db, provider, request)
+    except ValidationError:
+        return RedirectResponse(settings_url(configured_public_url(), "setup"))
     return RedirectResponse(url)
 
 

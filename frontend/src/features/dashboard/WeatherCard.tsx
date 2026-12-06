@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useWeather } from "../../hooks/useWeather";
 import "./weather-animations.css";
 
@@ -39,11 +40,12 @@ function getEffectiveWeather(icon: string, windSpeed: number, isDay: boolean): s
 }
 
 export default function WeatherCard() {
+  const navigate = useNavigate();
   const { data: weather, isLoading } = useWeather();
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl p-4 bg-surface border border-border shadow-sm">
+      <div className="rounded-2xl p-4 bg-surface border border-border shadow-sm h-full min-h-[11rem]">
         <p className="text-text-muted">Loading...</p>
       </div>
     );
@@ -51,7 +53,7 @@ export default function WeatherCard() {
 
   if (!weather) {
     return (
-      <div className="rounded-2xl p-4 bg-surface border border-border shadow-sm">
+      <div className="rounded-2xl p-4 bg-surface border border-border shadow-sm h-full min-h-[11rem]">
         <p className="text-text-muted">Weather unavailable</p>
       </div>
     );
@@ -66,7 +68,11 @@ export default function WeatherCard() {
   const subtextColor = isLight ? "text-text-muted" : "text-white/70";
 
   return (
-    <div className={`rounded-2xl p-4 shadow-sm h-full ${bgClass}`}>
+    <button
+      type="button"
+      onClick={() => navigate("/weather")}
+      className={`rounded-2xl p-4 shadow-sm h-full min-h-[11rem] w-full text-left ${bgClass}`}
+    >
       <div className="relative z-10 flex flex-col items-center justify-center text-center h-full">
         <span className="text-3xl sm:text-4xl mb-1">{icon}</span>
         <p className={`text-sm font-semibold ${textColor}`}>{weather.location}</p>
@@ -87,6 +93,6 @@ export default function WeatherCard() {
           <span>↓ {weather.temp_low}°</span>
         </div>
       </div>
-    </div>
+    </button>
   );
 }

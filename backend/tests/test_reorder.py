@@ -46,21 +46,6 @@ async def test_reorder_ignores_invalid_ids(client):
 
 
 @pytest.mark.asyncio
-async def test_reorder_shopping(client):
-    i1 = (await client.post("/api/v1/shopping", json={"name": "Milk"})).json()
-    i2 = (await client.post("/api/v1/shopping", json={"name": "Eggs"})).json()
-    i3 = (await client.post("/api/v1/shopping", json={"name": "Bread"})).json()
-
-    response = await client.patch("/api/v1/shopping/reorder", json={"ids": [i3["id"], i1["id"], i2["id"]]})
-    assert response.status_code == 200
-
-    items = (await client.get("/api/v1/shopping")).json()
-    assert items[0]["name"] == "Bread"
-    assert items[1]["name"] == "Milk"
-    assert items[2]["name"] == "Eggs"
-
-
-@pytest.mark.asyncio
 async def test_reorder_empty_ids(client):
     response = await client.patch("/api/v1/tasks/reorder", json={"ids": []})
     assert response.status_code == 422

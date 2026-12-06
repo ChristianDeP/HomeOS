@@ -2,21 +2,16 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { TAP_SPRING } from "../../constants";
 import { useMembers, useCreateMember, useUpdateMember, useDeleteMember, useUploadAvatar } from "../../hooks/useMembers";
-import { useStores, useCreateStore, useUpdateStore, useDeleteStore } from "../../hooks/useStores";
-import { useQuickAddItems, useCreateQuickAddItem, useDeleteQuickAddItem } from "../../hooks/useQuickAdd";
 import { useBins, useCreateBin, useUpdateBin, useDeleteBin, useBinSettings, useUpdateBinSettings } from "../../hooks/useBins";
-import { PageHeader, Card, Button, EmptyState, IconButton, TrashIcon } from "../../components";
+import { PageHeader, Card, Button, EmptyState } from "../../components";
 import MemberModal from "./MemberModal";
 import MemberList from "./MemberList";
-import StoreModal from "./StoreModal";
-import StoreList from "./StoreList";
 import BinModal from "./BinModal";
 import BinList from "./BinList";
-import AddQuickAddModal from "./AddQuickAddModal";
 import EmailSettings from "./EmailSettings";
 import { toDateKey, parseLocalDate, addDays, nextCollectionDate, weekLabel, upcomingWeekLabel, formatShortDate } from "../dashboard/binDates";
 import type { CreateBinPayload } from "../../api/bins";
-import type { Member, Store, Bin } from "../../types";
+import type { Member, Bin } from "../../types";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -29,13 +24,6 @@ export default function SettingsPage() {
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Member | null>(null);
 
-  const { data: stores = [] } = useStores();
-  const createStore = useCreateStore();
-  const updateStore = useUpdateStore();
-  const deleteStore = useDeleteStore();
-  const [addStoreOpen, setAddStoreOpen] = useState(false);
-  const [editingStore, setEditingStore] = useState<Store | null>(null);
-
   const { data: bins = [] } = useBins();
   const { data: binSettings } = useBinSettings();
   const createBin = useCreateBin();
@@ -47,11 +35,6 @@ export default function SettingsPage() {
 
   const nextCollection = binSettings ? nextCollectionDate(binSettings.collection_weekday) : null;
   const upcomingWeek = upcomingWeekLabel(binSettings);
-
-  const { data: quickAddItems = [] } = useQuickAddItems();
-  const createQuickAdd = useCreateQuickAddItem();
-  const deleteQuickAdd = useDeleteQuickAddItem();
-  const [addQuickAddOpen, setAddQuickAddOpen] = useState(false);
 
   function handleCreateMember(name: string, colour: string, avatar?: File) {
     createMember.mutate({ name, colour }, {
@@ -69,20 +52,6 @@ export default function SettingsPage() {
     updateMember.mutate(
       { id: editingMember.id, data: { name, colour } },
       { onSuccess: () => setEditingMember(null) },
-    );
-  }
-
-  function handleCreateStore(name: string, colour: string) {
-    createStore.mutate({ name, colour }, {
-      onSuccess: () => setAddStoreOpen(false),
-    });
-  }
-
-  function handleEditStore(name: string, colour: string) {
-    if (!editingStore) return;
-    updateStore.mutate(
-      { id: editingStore.id, data: { name, colour } },
-      { onSuccess: () => setEditingStore(null) },
     );
   }
 
@@ -116,12 +85,6 @@ export default function SettingsPage() {
     });
   }
 
-  function handleCreateQuickAdd(name: string, emoji: string) {
-    createQuickAdd.mutate({ name, emoji }, {
-      onSuccess: () => setAddQuickAddOpen(false),
-    });
-  }
-
   return (
     <div>
       <PageHeader title="Settings" />
@@ -141,24 +104,6 @@ export default function SettingsPage() {
                 onDelete={(id) => deleteMember.mutate(id)}
               />
               <Button fullWidth onClick={() => setAddMemberOpen(true)}>Add Member</Button>
-            </div>
-          )}
-        </Card>
-
-        <Card title="Stores">
-          {stores.length === 0 ? (
-            <EmptyState
-              message="No stores yet. Add your first store."
-              action={<Button onClick={() => setAddStoreOpen(true)}>Add Store</Button>}
-            />
-          ) : (
-            <div className="space-y-4">
-              <StoreList
-                stores={stores}
-                onEdit={(store) => setEditingStore(store)}
-                onDelete={(id) => deleteStore.mutate(id)}
-              />
-              <Button fullWidth onClick={() => setAddStoreOpen(true)}>Add Store</Button>
             </div>
           )}
         </Card>
@@ -223,40 +168,6 @@ export default function SettingsPage() {
         </Card>
 
         <EmailSettings />
-
-        <Card title="Quick-Add Items">
-          {quickAddItems.length === 0 ? (
-            <EmptyState
-              message="No custom items yet. Using defaults."
-              action={<Button onClick={() => setAddQuickAddOpen(true)}>Add Item</Button>}
-            />
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                {quickAddItems.map((item) => (
-                  <motion.div
-                    key={item.id}
-                    whileTap={{ scale: 0.98 }}
-                    transition={TAP_SPRING}
-                    className="flex items-center justify-between py-2"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{item.emoji}</span>
-                      <span className="text-lg">{item.name}</span>
-                    </div>
-                    <IconButton
-                      icon={<TrashIcon />}
-                      variant="danger"
-                      label={`Delete ${item.name}`}
-                      onClick={() => deleteQuickAdd.mutate(item.id)}
-                    />
-                  </motion.div>
-                ))}
-              </div>
-              <Button fullWidth onClick={() => setAddQuickAddOpen(true)}>Add Item</Button>
-            </div>
-          )}
-        </Card>
       </div>
 
       <p className="text-center text-sm text-text-muted mt-8">
@@ -270,25 +181,12 @@ export default function SettingsPage() {
         onSave={editingMember ? handleEditMember : handleCreateMember}
       />
 
-      <StoreModal
-        open={addStoreOpen || editingStore !== null}
-        store={editingStore}
-        onClose={() => { setAddStoreOpen(false); setEditingStore(null); }}
-        onSave={editingStore ? handleEditStore : handleCreateStore}
-      />
-
       <BinModal
         open={addBinOpen || editingBin !== null}
         bin={editingBin}
         upcomingWeek={upcomingWeek}
         onClose={() => { setAddBinOpen(false); setEditingBin(null); }}
         onSave={editingBin ? handleEditBin : handleCreateBin}
-      />
-
-      <AddQuickAddModal
-        open={addQuickAddOpen}
-        onClose={() => setAddQuickAddOpen(false)}
-        onSave={handleCreateQuickAdd}
       />
     </div>
   );

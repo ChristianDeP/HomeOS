@@ -342,4 +342,5 @@ async def test_app_works_with_no_email_connected(client):
     assert calendar.json()["events"] == []
 
     connect = await client.get("/api/v1/email/connect/gmail", follow_redirects=False)
-    assert connect.status_code == 422
+    assert connect.status_code in {302, 307}
+    assert "email=setup" in connect.headers.get("location", "")

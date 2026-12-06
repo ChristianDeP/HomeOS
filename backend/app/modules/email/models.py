@@ -29,6 +29,8 @@ class OAuthState(Base):
 
     state: Mapped[str] = mapped_column(String(128), primary_key=True)
     provider: Mapped[str] = mapped_column(String(20), nullable=False)
+    # Public origin used to build the OAuth redirect_uri for this attempt.
+    public_base: Mapped[str] = mapped_column(String(300), default="http://localhost")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
