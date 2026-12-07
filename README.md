@@ -121,6 +121,18 @@ The redirect URI must be `{APP_PUBLIC_URL}/api/v1/email/callback/outlook`.
 
 **Disconnect** forgets the mailbox tokens. Events already on the schedule stay until you press **Remove** on each one. Removing an event keeps it from being added again.
 
+## Idle screen
+
+For a wall-mounted kitchen display, HomeOS can take over the full screen after a period of
+inactivity (default **4 minutes**). Built-in nature scenes rotate every **5 minutes** with a
+crossfade and a gentle pan/zoom; the timer **pauses** when the browser tab is hidden. Tap,
+press a key, or scroll to return.
+
+Configure in **Settings → Idle screen**: timeout, upload your own JPG/PNG/WebP images, mix them
+with the defaults or use only yours, reorder, remove, or reset. Preferences live in
+`localStorage`; uploads are stored in IndexedDB on the device. Credits for bundled photos:
+[`frontend/public/idle/CREDITS.md`](frontend/public/idle/CREDITS.md).
+
 ## Documentation
 
 - [Deployment Guide](docs/DEPLOYMENT.md)

@@ -6,10 +6,12 @@ import WeatherPage from "./features/weather/WeatherPage";
 import NewsPage from "./features/news/NewsPage";
 import NotesPage from "./features/notes/NotesPage";
 import SettingsPage from "./features/settings/SettingsPage";
+import IdleHost from "./features/idle/IdleHost";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <IdleHost />
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
