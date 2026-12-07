@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_IDLE_TIMEOUT_MS,
+  IDLE_TIMEOUT_PRESETS_MS,
   buildPlaylistIds,
   defaultIdleSettings,
+  formatIdleTimeout,
   isIdleDue,
   isIdleExitEvent,
   moveItem,
@@ -48,7 +50,11 @@ describe("idle clock", () => {
 
 describe("idle playlist and settings", () => {
   it("uses defaults and mix mode", () => {
-    expect(DEFAULT_IDLE_TIMEOUT_MS).toBe(4 * 60 * 1000);
+    expect(DEFAULT_IDLE_TIMEOUT_MS).toBe(30 * 1000);
+    expect(IDLE_TIMEOUT_PRESETS_MS).toContain(DEFAULT_IDLE_TIMEOUT_MS);
+    expect(formatIdleTimeout(30 * 1000)).toBe("30 sec");
+    expect(formatIdleTimeout(4 * 60 * 1000)).toBe("4 min");
+    expect(formatIdleTimeout(90 * 1000)).toBe("1 min 30 sec");
     expect(defaultIdleSettings().mode).toBe("mix");
     expect(buildPlaylistIds(["a", "b"], ["c"], "mix")).toEqual(["a", "b", "c"]);
     expect(buildPlaylistIds(["a"], ["c"], "only-mine")).toEqual(["c"]);

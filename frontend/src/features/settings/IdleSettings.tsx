@@ -4,7 +4,9 @@ import { Card, Button } from "../../components";
 import { TAP_SPRING } from "../../constants";
 import { clearUploads, deleteUpload, listUploads, putUpload, type IdleUpload } from "../../lib/idle/idleDb";
 import {
-  defaultIdleSettings,
+  DEFAULT_IDLE_TIMEOUT_MS,
+  IDLE_TIMEOUT_PRESETS_MS,
+  formatIdleTimeout,
   isAcceptedUpload,
   moveItem,
   removeItem,
@@ -13,10 +15,8 @@ import {
 } from "../../lib/idle/idleLogic";
 import { loadIdleSettings, resetIdleSettings, saveIdleSettings } from "../../lib/idle/idleSettings";
 
-const PRESETS = [1, 2, 4, 10, 30];
-
 export default function IdleSettings() {
-  const [timeoutMinutes, setTimeoutMinutes] = useState(4);
+  const [timeoutMs, setTimeoutMs] = useState(DEFAULT_IDLE_TIMEOUT_MS);
   const [mode, setMode] = useState<IdleMode>("mix");
   const [order, setOrder] = useState<string[]>([]);
   const [uploads, setUploads] = useState<IdleUpload[]>([]);
@@ -25,7 +25,7 @@ export default function IdleSettings() {
 
   useEffect(() => {
     const settings = loadIdleSettings();
-    setTimeoutMinutes(Math.max(1, Math.round(settings.timeoutMs / 60000)));
+    setTimeoutMs(settings.timeoutMs);
     setMode(settings.mode);
     setOrder(settings.customOrder);
   }, []);
@@ -54,16 +54,16 @@ export default function IdleSettings() {
     };
   }, [order.join("|")]);
 
-  function persist(next: { timeoutMinutes?: number; mode?: IdleMode; order?: string[] }) {
-    const minutes = next.timeoutMinutes ?? timeoutMinutes;
+  function persist(next: { timeoutMs?: number; mode?: IdleMode; order?: string[] }) {
+    const nextTimeoutMs = next.timeoutMs ?? timeoutMs;
     const nextMode = next.mode ?? mode;
     const nextOrder = next.order ?? order;
     saveIdleSettings({
-      timeoutMs: minutes * 60 * 1000,
+      timeoutMs: nextTimeoutMs,
       mode: nextMode,
       customOrder: nextOrder,
     });
-    setTimeoutMinutes(minutes);
+    setTimeoutMs(nextTimeoutMs);
     setMode(nextMode);
     setOrder(nextOrder);
   }
@@ -100,7 +100,7 @@ export default function IdleSettings() {
   async function onReset() {
     await clearUploads();
     const fresh = resetIdleSettings();
-    setTimeoutMinutes(Math.round(fresh.timeoutMs / 60000));
+    setTimeoutMs(fresh.timeoutMs);
     setMode(fresh.mode);
     setOrder(fresh.customOrder);
     setNotice("");
@@ -113,7 +113,7 @@ export default function IdleSettings() {
       <p className="text-sm text-text-muted mb-4 font-weather leading-relaxed">
         After you stop touching the display, a full-screen nature scene takes over with no
         chrome. Tap, press a key or scroll to return. The timer pauses when the app is hidden.
-        Default wait is {defaultIdleSettings().timeoutMs / 60000} minutes; scenes change every 5
+        Default wait is {formatIdleTimeout(DEFAULT_IDLE_TIMEOUT_MS)}; scenes change every 5
         minutes. Image credits:{" "}
         <a href="/idle/CREDITS.md" className="text-primary underline-offset-2 hover:underline">
           bundled scenes
@@ -123,22 +123,22 @@ export default function IdleSettings() {
 
       <p className="text-sm font-medium text-text-muted mb-2">Wait before the idle screen</p>
       <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Timeout">
-        {PRESETS.map((minutes) => {
-          const selected = timeoutMinutes === minutes;
+        {IDLE_TIMEOUT_PRESETS_MS.map((presetMs) => {
+          const selected = timeoutMs === presetMs;
           return (
             <motion.button
-              key={minutes}
+              key={presetMs}
               type="button"
               whileTap={{ scale: 0.92 }}
               transition={TAP_SPRING}
-              onClick={() => persist({ timeoutMinutes: minutes })}
+              onClick={() => persist({ timeoutMs: presetMs })}
               className={`min-h-[44px] px-4 rounded-xl border text-sm font-medium ${
                 selected
                   ? "border-primary bg-primary text-white"
                   : "border-border text-text-muted"
               }`}
             >
-              {minutes} min
+              {formatIdleTimeout(presetMs)}
             </motion.button>
           );
         })}
