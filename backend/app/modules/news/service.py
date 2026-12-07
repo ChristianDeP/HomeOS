@@ -83,7 +83,7 @@ def _parse_rss(xml_text: str, source: str) -> list[RawItem]:
             r"\s+[—|-]\s+(BBC News|The Guardian|Sky News|The Independent)\s*$",
             "",
             title,
-            flags=re.I,
+            flags=re.IGNORECASE,
         )
         items.append(RawItem(source=source, title=title, summary=description, url=link))
     return items

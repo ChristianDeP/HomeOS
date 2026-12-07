@@ -196,7 +196,7 @@ async def _fetch_weather() -> WeatherResponse | None:
         condition, icon = WEATHER_CODES.get(code, ("Unknown", "cloudy"))
         daily = data.get("daily", {})
         hourly = data.get("hourly", {})
-        wind_dir = int(round(current.get("wind_direction_10m", 0) or 0))
+        wind_dir = round(current.get("wind_direction_10m", 0) or 0)
 
         hours: list[HourlyWeather] = []
         for index, stamp in enumerate(hourly.get("time", [])):
@@ -207,7 +207,7 @@ async def _fetch_weather() -> WeatherResponse | None:
                     rain_chance=int((hourly.get("precipitation_probability") or [0])[index] or 0),
                     weather_code=int((hourly.get("weather_code") or [0])[index] or 0),
                     wind_speed=round((hourly.get("wind_speed_10m") or [0])[index] or 0, 1),
-                    wind_direction=int(round((hourly.get("wind_direction_10m") or [0])[index] or 0)),
+                    wind_direction=round((hourly.get("wind_direction_10m") or [0])[index] or 0),
                 )
             )
 

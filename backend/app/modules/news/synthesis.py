@@ -58,7 +58,7 @@ def rss_item_body(item) -> str:
 def _britishise(text: str) -> str:
     out = text
     for us, uk in _SPELLING.items():
-        out = re.sub(rf"\b{us}\b", uk, out, flags=re.I)
+        out = re.sub(rf"\b{us}\b", uk, out, flags=re.IGNORECASE)
     return out
 
 
@@ -78,10 +78,10 @@ def _normalise_key(sentence: str) -> str:
 
 def _rephrase(sentence: str) -> str:
     s = sentence.strip()
-    s = re.sub(r"^The prime minister\b", "The Prime Minister", s, flags=re.I)
-    s = re.sub(r"\bannounced that\b", "said that", s, flags=re.I)
-    s = re.sub(r"\baccording to\b", "in the view of", s, flags=re.I)
-    s = re.sub(r"\bsaid that\b", "indicated that", s, flags=re.I)
+    s = re.sub(r"^The prime minister\b", "The Prime Minister", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bannounced that\b", "said that", s, flags=re.IGNORECASE)
+    s = re.sub(r"\baccording to\b", "in the view of", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bsaid that\b", "indicated that", s, flags=re.IGNORECASE)
     s = _britishise(s)
     if s and s[0].islower():
         s = s[0].upper() + s[1:]
