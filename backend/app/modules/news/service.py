@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import hashlib
 import re
-import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from datetime import timedelta
 from html import unescape
 
 import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import get_or_fetch
+from app.core.config import settings
 from app.core.logging import get_logger
 from app.modules.news.schemas import NewsFeedResponse, NewsStory
 from app.modules.news.synthesis import compose_story, rss_item_body
@@ -30,11 +33,10 @@ FEEDS = (
     ("Sky News", "https://feeds.skynews.com/feeds/rss/home.xml"),
     ("The Independent", "https://www.independent.co.uk/news/uk/rss"),
 )
-CACHE_SECONDS = 15 * 60
+CACHE_KEY = "news:uk"
 MAX_STORIES = 12
 USER_AGENT = "Woodcote/1.5 (kitchen-dashboard; local self-hosted)"
 
-_cache: dict[str, NewsFeedResponse | float] = {}
 _STOP = {
     "a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "with", "as", "at",
     "by", "from", "is", "are", "was", "be", "after", "over", "into", "about",
@@ -113,15 +115,19 @@ def _cluster(items: list[RawItem]) -> list[NewsStory]:
     return stories
 
 
-async def get_news() -> NewsFeedResponse:
-    cached_at = _cache.get("cached_at")
-    if (
-        isinstance(cached_at, float)
-        and "data" in _cache
-        and (time.monotonic() - cached_at) < CACHE_SECONDS
-    ):
-        return _cache["data"]  # type: ignore[return-value]
+async def get_news(db: AsyncSession) -> NewsFeedResponse:
+    """Headlines fetched on request and cached in the database."""
+    result = await get_or_fetch(
+        db,
+        CACHE_KEY,
+        NewsFeedResponse,
+        timedelta(minutes=settings.NEWS_CACHE_MINUTES),
+        _fetch_news,
+    )
+    return result or NewsFeedResponse(stories=[])
 
+
+async def _fetch_news() -> NewsFeedResponse | None:
     collected: list[RawItem] = []
     try:
         async with httpx.AsyncClient(
@@ -137,12 +143,9 @@ async def get_news() -> NewsFeedResponse:
     except Exception:
         logger.exception("News client failed")
 
-    if not collected and "data" in _cache:
-        return _cache["data"]  # type: ignore[return-value]
+    if not collected:
+        return None
 
     stories = _cluster(collected)
-    result = NewsFeedResponse(stories=stories)
-    _cache["data"] = result
-    _cache["cached_at"] = time.monotonic()
     logger.info("News fetched: %d stories from %d items", len(stories), len(collected))
-    return result
+    return NewsFeedResponse(stories=stories)
