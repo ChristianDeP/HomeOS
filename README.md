@@ -124,7 +124,7 @@ The redirect URI must be `{APP_PUBLIC_URL}/api/v1/email/callback/outlook`.
 ## Idle screen
 
 For a wall-mounted kitchen display, HomeOS can take over the full screen after a period of
-inactivity (default **4 minutes**). Built-in nature scenes rotate every **5 minutes** with a
+inactivity (default **30 seconds**). Built-in nature scenes rotate every **5 minutes** with a
 crossfade and a gentle pan/zoom; the timer **pauses** when the browser tab is hidden. Tap,
 press a key, or scroll to return.
 
