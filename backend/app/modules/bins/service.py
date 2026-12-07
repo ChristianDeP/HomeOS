@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError, ValidationError
+from app.core.time import london_today
 from app.modules.bins.models import Bin, BinSettings
 from app.modules.bins.schemas import (
     BinCollectionResponse,
@@ -61,7 +62,7 @@ async def toggle_put_out(db: AsyncSession, bin_id: int) -> Bin:
         raise ValidationError("Choose a collection day before marking bins as put out")
 
     # Every bin is due at least every other week, so two weeks always reach its next collection
-    next_due = compute_schedule([waste_bin], bin_settings, date.today(), weeks=2).collections[0].date
+    next_due = compute_schedule([waste_bin], bin_settings, london_today(), weeks=2).collections[0].date
     waste_bin.put_out_date = None if waste_bin.put_out_date == next_due else next_due
     await db.flush()
     await db.refresh(waste_bin)
@@ -137,4 +138,4 @@ def compute_schedule(
 async def get_schedule(db: AsyncSession, weeks: int = 6) -> BinScheduleResponse:
     bins = await get_all_bins(db)
     bin_settings = await get_settings(db)
-    return compute_schedule(bins, bin_settings, date.today(), weeks)
+    return compute_schedule(bins, bin_settings, london_today(), weeks)

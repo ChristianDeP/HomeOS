@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Recurrence(str, Enum):
@@ -19,17 +19,21 @@ class MemberSummary(BaseModel):
 
     model_config = {"from_attributes": True}
 
-    def model_post_init(self, __context, /):
-        from app.modules.members.service import get_avatar_url
-        if self.avatar_url is None:
-            self.avatar_url = get_avatar_url(self.id)
-
 
 class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     assigned_to: int | None = None
     reminder_at: datetime | None = None
     recurrence: Recurrence = Recurrence.none
+
+    @field_validator("reminder_at")
+    @classmethod
+    def naive_reminder(cls, value: datetime | None) -> datetime | None:
+        # Columns are TIMESTAMP WITHOUT TIME ZONE. Keep the wall-clock value the
+        # client sent; Postgres (asyncpg) rejects offset-aware datetimes here.
+        if value is not None and value.tzinfo is not None:
+            return value.replace(tzinfo=None)
+        return value
 
 
 TaskUpdate = TaskCreate
