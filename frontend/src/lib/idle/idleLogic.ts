@@ -1,6 +1,6 @@
 /** Pure idle-timer and playlist rules. No DOM. */
 
-export const DEFAULT_IDLE_TIMEOUT_MS = 4 * 60 * 1000;
+export const DEFAULT_IDLE_TIMEOUT_MS = 30 * 1000;
 export const SCENE_DURATION_MS = 5 * 60 * 1000;
 export const MIN_IDLE_TIMEOUT_MS = 1000;
 export const MAX_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
@@ -53,6 +53,26 @@ export function normalizeIdleSettings(raw: unknown): IdleSettings {
     ? value.customOrder.filter((id): id is string => typeof id === "string" && id.length > 0)
     : [];
   return { timeoutMs, mode, customOrder };
+}
+
+/** Wait choices offered in settings, in milliseconds. */
+export const IDLE_TIMEOUT_PRESETS_MS = [
+  30 * 1000,
+  60 * 1000,
+  2 * 60 * 1000,
+  4 * 60 * 1000,
+  10 * 60 * 1000,
+  30 * 60 * 1000,
+] as const;
+
+/** Short label for a wait, e.g. "30 sec", "4 min", "1 min 30 sec". */
+export function formatIdleTimeout(timeoutMs: number): string {
+  const totalSeconds = Math.max(1, Math.round(timeoutMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${seconds} sec`;
+  if (seconds === 0) return `${minutes} min`;
+  return `${minutes} min ${seconds} sec`;
 }
 
 export function startClock(now: number, timeoutMs: number): IdleClock {
