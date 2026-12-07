@@ -135,7 +135,8 @@ with the defaults or use only yours, reorder, remove, or reset. Preferences live
 
 ## Documentation
 
-- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Deployment Guide](docs/DEPLOYMENT.md) (self-hosted, Docker)
+- [Cloud Deployment](docs/cloud-deploy.md) (Vercel + Supabase)
 - [Development Guide](docs/DEVELOPMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

@@ -11,6 +11,19 @@ jobs:
     name: Backend Tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v7
 
@@ -24,8 +37,17 @@ jobs:
         working-directory: backend
         run: pip install -e ".[dev]"
 
-      - name: Run tests
+      - name: Run tests (SQLite)
         working-directory: backend
+        env:
+          TZ: Europe/London
+        run: pytest tests/ -v
+
+      - name: Run tests (Postgres, incl. Alembic, RLS and data migration)
+        working-directory: backend
+        env:
+          TZ: Europe/London
+          DATABASE_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
         run: pytest tests/ -v
 
   frontend-check:
@@ -53,6 +75,33 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+
+      - name: Unit tests
+        working-directory: frontend
+        run: npm test
+
+  middleware-check:
+    name: Routing Middleware
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
   backend-lint:
     name: Backend Lint

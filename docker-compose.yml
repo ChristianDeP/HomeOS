@@ -21,6 +21,9 @@ services:
       - WEATHER_LONGITUDE=${WEATHER_LONGITUDE:--2.5361}
       - WEATHER_LOCATION_NAME=${WEATHER_LOCATION_NAME:-Guernsey}
       - APP_PUBLIC_URL=${APP_PUBLIC_URL:-http://localhost}
+      # Scheduled jobs run when something POSTs /api/cron/tick with this bearer.
+      # The `ticker` service below does that every 15 minutes.
+      - CRON_SECRET=${CRON_SECRET:-local-dev-cron-secret}
       - TZ=Europe/London
     restart: unless-stopped
     healthcheck:
@@ -30,6 +33,29 @@ services:
       retries: 3
       start_period: 15s
     mem_limit: 512m
+
+  # Replaces the in-process scheduler: calls the tick endpoint every 15 minutes.
+  # In the cloud deployment Supabase pg_cron does this instead.
+  ticker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - CRON_SECRET=${CRON_SECRET:-local-dev-cron-secret}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          curl -fsS -m 120 -X POST -H "Authorization: Bearer $$CRON_SECRET" \
+            http://backend:8000/api/cron/tick > /dev/null || echo "tick failed"
+          sleep 900
+        done
+    restart: unless-stopped
+    mem_limit: 64m
 
   frontend:
     build:
