@@ -1,0 +1,14 @@
+# Runtime dependencies of the Vercel Python function (api/index.py).
+# Keep in step with backend/pyproject.toml: backend/tests/test_vercel_config.py
+# fails if the two drift. uvicorn and alembic are deliberately absent (Vercel
+# runs the ASGI app itself; migrations are run from a workstation).
+fastapi>=0.115,<1
+sqlalchemy[asyncio]>=2.0,<3
+asyncpg>=0.30,<1
+aiosqlite>=0.20,<1
+pydantic>=2.10,<3
+pydantic-settings>=2.7,<3
+httpx>=0.28,<1
+python-multipart>=0.0.18,<1
+pillow>=11.0,<12
+tzdata>=2024.1
