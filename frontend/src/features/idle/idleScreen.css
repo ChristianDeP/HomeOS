@@ -1,0 +1,117 @@
+.idle-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  background: #1c1814;
+  cursor: none;
+  opacity: 1;
+  transition: opacity 420ms ease;
+  touch-action: none;
+}
+
+.idle-screen.is-leaving {
+  opacity: 0;
+}
+
+.idle-photo {
+  position: absolute;
+  left: -8%;
+  top: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  transform: scale(1.04);
+  will-change: transform, opacity;
+}
+
+.idle-photo.is-under {
+  opacity: 1;
+}
+
+.idle-photo.is-top.is-motion.kb-0 {
+  animation:
+    idle-fade 1.6s ease both,
+    idle-kb-a 300s linear forwards;
+}
+
+.idle-photo.is-top.is-motion.kb-1 {
+  animation:
+    idle-fade 1.6s ease both,
+    idle-kb-b 300s linear forwards;
+}
+
+.idle-photo.is-top.is-motion.kb-2 {
+  animation:
+    idle-fade 1.6s ease both,
+    idle-kb-c 300s linear forwards;
+}
+
+.idle-photo.is-top.is-motion.kb-3 {
+  animation:
+    idle-fade 1.6s ease both,
+    idle-kb-d 300s linear forwards;
+}
+
+@keyframes idle-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes idle-kb-a {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-2.2%, -1.4%, 0);
+  }
+}
+
+@keyframes idle-kb-b {
+  from {
+    transform: scale(1.06) translate3d(-1.6%, -0.4%, 0);
+  }
+  to {
+    transform: scale(1.15) translate3d(1.4%, -1.2%, 0);
+  }
+}
+
+@keyframes idle-kb-c {
+  from {
+    transform: scale(1.05) translate3d(1.2%, 0.2%, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-1%, 1.2%, 0);
+  }
+}
+
+@keyframes idle-kb-d {
+  from {
+    transform: scale(1.08) translate3d(0.4%, 1%, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.8%, -0.6%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-screen,
+  .idle-screen.is-leaving {
+    transition: none;
+  }
+
+  .idle-photo.is-top.is-motion {
+    animation: none;
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}

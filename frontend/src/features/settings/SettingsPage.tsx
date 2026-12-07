@@ -9,6 +9,7 @@ import MemberList from "./MemberList";
 import BinModal from "./BinModal";
 import BinList from "./BinList";
 import EmailSettings from "./EmailSettings";
+import IdleSettings from "./IdleSettings";
 import { toDateKey, parseLocalDate, addDays, nextCollectionDate, weekLabel, upcomingWeekLabel, formatShortDate } from "../dashboard/binDates";
 import type { CreateBinPayload } from "../../api/bins";
 import type { Member, Bin } from "../../types";
@@ -166,6 +167,8 @@ export default function SettingsPage() {
             )}
           </div>
         </Card>
+
+        <IdleSettings />
 
         <EmailSettings />
       </div>
