@@ -166,7 +166,7 @@ export default function IdleSettings() {
         </label>
       </fieldset>
 
-      <label className="mb-4 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-accent-pale px-6 text-base font-semibold text-primary">
+      <label className="relative mb-4 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-accent-pale px-6 text-base font-semibold text-primary">
         Add photos
         <input
           type="file"
