@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Cloud port (Vercel + Supabase)
+- Optional cloud deployment: Vite build on Vercel, FastAPI as a Vercel Python function, Supabase Postgres and Storage — see `docs/cloud-deploy.md`
+- Postgres support (asyncpg through the Supabase transaction pooler); SQLite still the default for local use and Docker
+- APScheduler removed; scheduled jobs now run from `POST /api/cron/tick`, idempotent per slot via the new `cron_runs` table. Docker Compose gains a `ticker` service that calls it
+- Weather, news and prayer times fetched on request and cached in the database (`api_cache`)
+- Device pairing gate (`middleware.ts`) with a signed cookie, verified again in FastAPI when `DEVICE_COOKIE_SECRET` is set
+- Avatars can live in a private Supabase Storage bucket; `members.avatar_key` records the object
+- Row level security enabled on every table on Postgres
+- `GET /api/health`, `robots.txt`, `X-Robots-Tag: noindex, nofollow`
+- `scripts/migrate_sqlite_to_postgres.py` to move an existing install across
+
+---
+
 ## v1.5
 
 ### New Features

@@ -103,7 +103,7 @@ HomeOS/
 ├── backend/          # FastAPI application
 │   ├── app/
 │   │   ├── api/v1/   # Versioned API routes
-│   │   ├── core/     # Config, database, scheduler, logging, exceptions
+│   │   ├── core/     # Config, database, cron tick, device auth, storage, logging
 │   │   └── modules/  # Feature modules (members, tasks, shopping, notes, calendar, prayer, weather, cleanup)
 │   ├── migrations/   # Alembic database migrations
 │   └── tests/

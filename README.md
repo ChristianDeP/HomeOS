@@ -42,7 +42,7 @@ The header shows **UK time only** (`Europe/London`). The date, prayer highlight,
 
 ## Weather
 
-The default location is **St Peter Port, Guernsey** (latitude `49.4542`, longitude `-2.5361`). The dashboard labels it Guernsey. Change `WEATHER_LATITUDE`, `WEATHER_LONGITUDE`, and `WEATHER_LOCATION_NAME` in `.env` if you need somewhere else. Prayer times use the same coordinates.
+The default location is **Woodcote, Guernsey** (St Martin, GY4 6SA; latitude `49.4371`, longitude `-2.5561`). The dashboard and Weather tab label it "Woodcote, Guernsey". Change `WEATHER_LATITUDE`, `WEATHER_LONGITUDE`, and `WEATHER_LOCATION_NAME` in `.env` if you need somewhere else. Prayer times use the same coordinates.
 
 The Weather tab shows outside temperature, wind strength and direction, hourly chance of rain, and tide times/heights. Forecast data comes from the **Open-Meteo Forecast API**. Tide extrema are derived from the **Open-Meteo Marine API** (`sea_level_height_msl`, Meteo-France SMOC). Neither needs an API key. Tap the weather box on the dashboard, or swipe from News, to open the Weather tab.
 
@@ -135,7 +135,8 @@ with the defaults or use only yours, reorder, remove, or reset. Preferences live
 
 ## Documentation
 
-- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Deployment Guide](docs/DEPLOYMENT.md) (self-hosted, Docker)
+- [Cloud Deployment](docs/cloud-deploy.md) (Vercel + Supabase)
 - [Development Guide](docs/DEVELOPMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

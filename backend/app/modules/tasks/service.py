@@ -1,9 +1,10 @@
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, extract, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
+from app.core.time import london_today, utcnow
 from app.core.utils import reorder_items, verify_member_exists
 from app.modules.tasks.models import Task
 from app.modules.tasks.schemas import TaskCreate, TaskUpdate
@@ -18,7 +19,7 @@ async def get_all_tasks(db: AsyncSession, assigned_to: int | None = None) -> lis
 
 
 async def get_tasks_by_date(db: AsyncSession, target_date: date) -> list[Task]:
-    today = date.today()
+    today = london_today()
     day_of_month = target_date.day
 
     start_of_day = datetime(target_date.year, target_date.month, target_date.day)
@@ -30,11 +31,11 @@ async def get_tasks_by_date(db: AsyncSession, target_date: date) -> list[Task]:
     ]
 
     conditions.append(
-        and_(Task.recurrence == "weekly", func.strftime("%w", Task.created_at) == str(target_date.isoweekday() % 7))
+        and_(Task.recurrence == "weekly", extract("dow", Task.created_at) == target_date.isoweekday() % 7)
     )
 
     conditions.append(
-        and_(Task.recurrence == "monthly", func.strftime("%d", Task.created_at) == f"{day_of_month:02d}")
+        and_(Task.recurrence == "monthly", extract("day", Task.created_at) == day_of_month)
     )
 
     if target_date == today:
@@ -84,7 +85,7 @@ async def toggle_task(db: AsyncSession, task_id: int) -> Task:
         raise NotFoundError("Task", task_id)
 
     task.is_completed = not task.is_completed
-    task.completed_at = datetime.now(UTC) if task.is_completed else None
+    task.completed_at = utcnow() if task.is_completed else None
     await db.flush()
     await db.refresh(task)
     return task

@@ -31,7 +31,7 @@ Prayer times are fetched from the [Aladhan API](https://aladhan.com/prayer-times
 - **Method 15** (Moonsighting Committee Worldwide) — closest to UK mosque timetables for Fajr
 - **Hanafi school** — for later Asr times matching most UK mosques
 
-Times refresh automatically at 1am daily. The next upcoming prayer is highlighted on the dashboard. These are calculated astronomical times, so they may differ by a few minutes from your local mosque's posted times.
+Times are fetched once per day and cached in the database (the `ticker` service warms them at 1am). The next upcoming prayer is highlighted on the dashboard. These are calculated astronomical times, so they may differ by a few minutes from your local mosque's posted times.
 
 Start the app in the background:
 

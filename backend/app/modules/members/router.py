@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -14,9 +14,7 @@ MAX_FILE_SIZE = 5 * 1024 * 1024
 
 
 def _to_response(member) -> dict:
-    data = MemberResponse.model_validate(member).model_dump()
-    data["avatar_url"] = service.get_avatar_url(member.id)
-    return data
+    return MemberResponse.model_validate(member).model_dump()
 
 
 @router.get("")
@@ -45,7 +43,7 @@ async def delete_member(member_id: int, db: AsyncSession = Depends(get_db)):
 
 @router.post("/{member_id}/avatar")
 async def upload_avatar(member_id: int, file: UploadFile, db: AsyncSession = Depends(get_db)):
-    await service.get_member(db, member_id)
+    member = await service.get_member(db, member_id)
 
     if file.content_type not in ALLOWED_TYPES:
         raise ValidationError("File must be JPEG, PNG, or WebP")
@@ -54,21 +52,25 @@ async def upload_avatar(member_id: int, file: UploadFile, db: AsyncSession = Dep
     if len(file_data) > MAX_FILE_SIZE:
         raise ValidationError("File must be under 5MB")
 
-    avatar_url = await service.save_avatar(member_id, file_data)
+    avatar_url = await service.save_avatar(db, member, file_data)
     return {"avatar_url": avatar_url}
 
 
 @router.get("/{member_id}/avatar")
-async def get_avatar(member_id: int):
-    path = service.get_avatar_path(member_id)
-    if not path.is_file():
+async def get_avatar(member_id: int, db: AsyncSession = Depends(get_db)):
+    member = await service.get_member(db, member_id)
+    data = await service.load_avatar(member)
+    if data is None:
         raise NotFoundError("Avatar", member_id)
-    return FileResponse(path, media_type="image/jpeg")
+    return Response(
+        content=data,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, max-age=300"},
+    )
 
 
 @router.delete("/{member_id}/avatar")
 async def delete_avatar(member_id: int, db: AsyncSession = Depends(get_db)):
-    await service.get_member(db, member_id)
-
-    service.delete_avatar(member_id)
+    member = await service.get_member(db, member_id)
+    await service.delete_avatar(db, member)
     return {"message": "Avatar deleted"}

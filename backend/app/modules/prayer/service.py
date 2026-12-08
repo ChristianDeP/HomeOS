@@ -1,8 +1,12 @@
-import httpx
+from datetime import date, timedelta
 
+import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.cache import get_or_fetch
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.core.time import london_now
+from app.core.time import london_now, london_today
 from app.modules.prayer.schemas import PrayerTime, PrayerTimesResponse
 
 logger = get_logger(__name__)
@@ -10,7 +14,9 @@ logger = get_logger(__name__)
 ALADHAN_URL = "https://api.aladhan.com/v1/timings"
 PRAYER_NAMES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
-_cache: PrayerTimesResponse | None = None
+# Timings are per calendar day, so the cache key carries the London date and a
+# new day always refetches. The TTL only bounds how long a row is kept.
+CACHE_TTL = timedelta(hours=36)
 
 
 def _to_12h(time_24h: str) -> str:
@@ -42,9 +48,13 @@ def _find_current_prayer(prayers: list[PrayerTime]) -> str | None:
     return current
 
 
-async def fetch_prayer_times() -> PrayerTimesResponse:
-    global _cache
+def _cache_key(day: date) -> str:
+    return (
+        f"prayer:{settings.WEATHER_LATITUDE:.4f},{settings.WEATHER_LONGITUDE:.4f}:{day.isoformat()}"
+    )
 
+
+async def _fetch_for(day: date) -> PrayerTimesResponse | None:
     try:
         params = {
             "latitude": settings.WEATHER_LATITUDE,
@@ -55,7 +65,7 @@ async def fetch_prayer_times() -> PrayerTimesResponse:
         }
 
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
-            response = await client.get(ALADHAN_URL, params=params)
+            response = await client.get(f"{ALADHAN_URL}/{day.strftime('%d-%m-%Y')}", params=params)
             response.raise_for_status()
             data = response.json()
 
@@ -69,24 +79,32 @@ async def fetch_prayer_times() -> PrayerTimesResponse:
 
         hijri = data["data"]["date"]["hijri"]
         hijri_date = f"{hijri['day']} {hijri['month']['en']} {hijri['year']}"
-
-        current_prayer = _find_current_prayer(prayers)
-        _cache = PrayerTimesResponse(prayers=prayers, current_prayer=current_prayer, hijri_date=hijri_date)
         logger.info("Prayer times updated: %d prayers fetched", len(prayers))
-
+        return PrayerTimesResponse(prayers=prayers, current_prayer=None, hijri_date=hijri_date)
     except Exception:
         logger.exception("Failed to fetch prayer times")
-        if _cache is None:
-            _cache = PrayerTimesResponse(prayers=[], current_prayer=None)
-
-    return _cache
+        return None
 
 
-async def get_prayer_times() -> PrayerTimesResponse:
-    if _cache is not None:
-        return PrayerTimesResponse(
-            prayers=_cache.prayers,
-            current_prayer=_find_current_prayer(_cache.prayers),
-            hijri_date=_cache.hijri_date,
-        )
-    return await fetch_prayer_times()
+async def get_prayer_times(db: AsyncSession, *, force: bool = False) -> PrayerTimesResponse:
+    """Today's prayer times, fetched on request and cached in the database per day."""
+    day = london_today()
+
+    async def fetch() -> PrayerTimesResponse | None:
+        return await _fetch_for(day)
+
+    cached = await get_or_fetch(
+        db, _cache_key(day), PrayerTimesResponse, CACHE_TTL, fetch, force=force
+    )
+    if cached is None:
+        return PrayerTimesResponse(prayers=[], current_prayer=None)
+    return PrayerTimesResponse(
+        prayers=cached.prayers,
+        current_prayer=_find_current_prayer(cached.prayers),
+        hijri_date=cached.hijri_date,
+    )
+
+
+async def refresh_prayer_times(db: AsyncSession) -> None:
+    """Cron job: warm today's entry so the first morning request is instant."""
+    await get_prayer_times(db, force=True)

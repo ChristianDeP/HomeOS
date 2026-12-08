@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
+from app.core.time import london_today
 from app.modules.calendar.birthday_models import Birthday
 from app.modules.calendar.birthday_schemas import BirthdayCreate, UpcomingBirthdayResponse
 
@@ -21,7 +22,7 @@ async def get_birthdays_by_date(db: AsyncSession, month: int, day: int) -> list[
 
 
 async def get_upcoming_birthdays(db: AsyncSession, days: int = 7) -> list[UpcomingBirthdayResponse]:
-    today = date.today()
+    today = london_today()
     result = await db.execute(select(Birthday))
     all_birthdays = list(result.scalars().all())
 

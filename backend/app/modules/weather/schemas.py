@@ -28,14 +28,14 @@ class WeatherResponse(BaseModel):
     temp_high: float = 0
     temp_low: float = 0
     is_day: bool = True
-    location: str = "Guernsey"
-    latitude: float = 49.4542
-    longitude: float = -2.5361
+    location: str = "Woodcote, Guernsey"
+    latitude: float = 49.4371
+    longitude: float = -2.5561
     hourly: list[HourlyWeather] = Field(default_factory=list)
     tides: list[TideEvent] = Field(default_factory=list)
     tide_source: str = "Open-Meteo Marine (Meteo-France SMOC sea_level_height_msl)"
     tide_note: str = (
         "Heights are metres above mean sea level from Open-Meteo's free marine forecast "
-        "at St Peter Port coordinates (no API key). Times are interpolated from hourly "
+        "at the home coordinates (no API key). Times are interpolated from hourly "
         "model output, so they are a guide — not official harbour tide tables."
     )

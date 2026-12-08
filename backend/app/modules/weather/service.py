@@ -1,4 +1,4 @@
-"""Weather and tides for St Peter Port, Guernsey.
+"""Weather and tides for the configured location (WEATHER_LATITUDE / WEATHER_LONGITUDE).
 
 Forecast: Open-Meteo Forecast API (no key).
 Tides: Open-Meteo Marine API sea_level_height_msl extrema (no key).
@@ -6,11 +6,12 @@ Tides: Open-Meteo Marine API sea_level_height_msl extrema (no key).
 
 from __future__ import annotations
 
-import time
 from datetime import datetime, timedelta
 
 import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import get_or_fetch
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.time import HOME_TZ
@@ -51,19 +52,10 @@ WEATHER_CODES = {
 
 COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
 
-_cache: dict[str, WeatherResponse | float] = {}
-
 
 def wind_compass(degrees: float) -> str:
     idx = int((degrees % 360) / 22.5 + 0.5) % 16
     return COMPASS[idx]
-
-
-def _is_cache_valid() -> bool:
-    cached_at = _cache.get("cached_at")
-    if cached_at is None:
-        return False
-    return (time.monotonic() - cached_at) < (settings.WEATHER_CACHE_MINUTES * 60)  # type: ignore[operator]
 
 
 def _empty_weather() -> WeatherResponse:
@@ -142,10 +134,23 @@ def _tide_events(times: list[str], heights: list[float | None]) -> list[TideEven
     return events
 
 
-async def get_weather() -> WeatherResponse:
-    if _is_cache_valid() and "data" in _cache:
-        return _cache["data"]  # type: ignore[return-value]
+def _cache_key() -> str:
+    return f"weather:{settings.WEATHER_LATITUDE:.4f},{settings.WEATHER_LONGITUDE:.4f}"
 
+
+async def get_weather(db: AsyncSession) -> WeatherResponse:
+    """Weather for the configured location, fetched on request and cached in the database."""
+    result = await get_or_fetch(
+        db,
+        _cache_key(),
+        WeatherResponse,
+        timedelta(minutes=settings.WEATHER_CACHE_MINUTES),
+        _fetch_weather,
+    )
+    return result or _empty_weather()
+
+
+async def _fetch_weather() -> WeatherResponse | None:
     forecast_params = {
         "latitude": settings.WEATHER_LATITUDE,
         "longitude": settings.WEATHER_LONGITUDE,
@@ -191,7 +196,7 @@ async def get_weather() -> WeatherResponse:
         condition, icon = WEATHER_CODES.get(code, ("Unknown", "cloudy"))
         daily = data.get("daily", {})
         hourly = data.get("hourly", {})
-        wind_dir = int(round(current.get("wind_direction_10m", 0) or 0))
+        wind_dir = round(current.get("wind_direction_10m", 0) or 0)
 
         hours: list[HourlyWeather] = []
         for index, stamp in enumerate(hourly.get("time", [])):
@@ -202,7 +207,7 @@ async def get_weather() -> WeatherResponse:
                     rain_chance=int((hourly.get("precipitation_probability") or [0])[index] or 0),
                     weather_code=int((hourly.get("weather_code") or [0])[index] or 0),
                     wind_speed=round((hourly.get("wind_speed_10m") or [0])[index] or 0, 1),
-                    wind_direction=int(round((hourly.get("wind_direction_10m") or [0])[index] or 0)),
+                    wind_direction=round((hourly.get("wind_direction_10m") or [0])[index] or 0),
                 )
             )
 
@@ -229,8 +234,6 @@ async def get_weather() -> WeatherResponse:
             hourly=hours,
             tides=tides,
         )
-        _cache["data"] = result
-        _cache["cached_at"] = time.monotonic()
         logger.info(
             "Weather fetched: %.1f°C, %s, %d tides",
             result.temperature,
@@ -240,6 +243,4 @@ async def get_weather() -> WeatherResponse:
         return result
     except Exception:
         logger.exception("Failed to fetch weather")
-        if "data" in _cache:
-            return _cache["data"]  # type: ignore[return-value]
-        return _empty_weather()
+        return None

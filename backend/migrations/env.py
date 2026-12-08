@@ -2,11 +2,9 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import pool
-from sqlalchemy.ext.asyncio import async_engine_from_config
-
 from app.core.config import settings
-from app.core.database import Base
+from app.core.database import Base, build_engine, normalise_database_url
+import app.core.models  # noqa: F401
 import app.modules.members.models  # noqa: F401
 import app.modules.tasks.models  # noqa: F401
 import app.modules.notes.models  # noqa: F401
@@ -15,7 +13,6 @@ import app.modules.bins.models  # noqa: F401
 import app.modules.email.models  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -24,7 +21,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = config.get_main_option("sqlalchemy.url")
+    url, _ = normalise_database_url(settings.DATABASE_URL)
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -42,11 +39,9 @@ def do_run_migrations(connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    # Same URL handling as the app (postgres:// accepted, sslmode translated,
+    # no prepared-statement cache so it also works through the Supabase pooler).
+    connectable = build_engine(settings.DATABASE_URL)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()
