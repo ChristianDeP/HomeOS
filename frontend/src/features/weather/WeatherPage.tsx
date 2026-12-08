@@ -10,7 +10,7 @@ export default function WeatherPage() {
   return (
     <div {...swipe} className="space-y-4 touch-pan-y font-weather">
       <PageHeader title="Weather" />
-      <p className="text-sm text-text-muted -mt-2">St Peter Port, Guernsey · swipe for News</p>
+      <p className="text-sm text-text-muted -mt-2">{weather?.location ?? "Woodcote, Guernsey"} · swipe for News</p>
 
       {isLoading && <LoadingSpinner />}
       {!isLoading && !weather && (

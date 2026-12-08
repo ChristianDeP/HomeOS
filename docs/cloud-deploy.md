@@ -62,9 +62,9 @@ relative `/api` paths.
 | `SUPABASE_URL` | for avatars | API | `https://<project-ref>.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | for avatars | API | Service-role (secret) key. Server-side only. |
 | `APP_PUBLIC_URL` | yes | API | Public origin with no path or trailing slash, e.g. `https://woodcote.example`. Used for OAuth redirects. |
-| `WEATHER_LATITUDE` | optional | API | Default `49.4542` (St Peter Port). Also used for prayer times. |
-| `WEATHER_LONGITUDE` | optional | API | Default `-2.5361`. |
-| `WEATHER_LOCATION_NAME` | optional | API | Label shown on the weather card. Default `Guernsey`. |
+| `WEATHER_LATITUDE` | optional | API | Default `49.4371` (Woodcote, St Martin, Guernsey). Also used for prayer times. |
+| `WEATHER_LONGITUDE` | optional | API | Default `-2.5561`. |
+| `WEATHER_LOCATION_NAME` | optional | API | Label shown on the weather card and Weather tab. Default `Woodcote, Guernsey`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | API | Gmail connector. |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | optional | API | Outlook connector. |
 

@@ -35,11 +35,11 @@ class Settings(BaseSettings):
 
     API_V1_PREFIX: str = "/api/v1"
 
-    # St Peter Port, Guernsey. Prayer times use the same coordinates.
+    # Woodcote, St Martin, Guernsey (GY4 6SA). Prayer times use the same coordinates.
     # The home time zone is Europe/London and is fixed in app.core.time.
-    WEATHER_LATITUDE: float = 49.4542
-    WEATHER_LONGITUDE: float = -2.5361
-    WEATHER_LOCATION_NAME: str = "Guernsey"
+    WEATHER_LATITUDE: float = 49.4371
+    WEATHER_LONGITUDE: float = -2.5561
+    WEATHER_LOCATION_NAME: str = "Woodcote, Guernsey"
     WEATHER_CACHE_MINUTES: int = 30
     NEWS_CACHE_MINUTES: int = 15
 

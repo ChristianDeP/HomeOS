@@ -17,9 +17,9 @@ services:
       - DATABASE_URL=sqlite+aiosqlite:///./data/homeos.db
       - DEBUG=False
       - CORS_ORIGINS=["*"]
-      - WEATHER_LATITUDE=${WEATHER_LATITUDE:-49.4542}
-      - WEATHER_LONGITUDE=${WEATHER_LONGITUDE:--2.5361}
-      - WEATHER_LOCATION_NAME=${WEATHER_LOCATION_NAME:-Guernsey}
+      - WEATHER_LATITUDE=${WEATHER_LATITUDE:-49.4371}
+      - WEATHER_LONGITUDE=${WEATHER_LONGITUDE:--2.5561}
+      - WEATHER_LOCATION_NAME=${WEATHER_LOCATION_NAME:-Woodcote, Guernsey}
       - APP_PUBLIC_URL=${APP_PUBLIC_URL:-http://localhost}
       # Scheduled jobs run when something POSTs /api/cron/tick with this bearer.
       # The `ticker` service below does that every 15 minutes.
